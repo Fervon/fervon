@@ -26,7 +26,7 @@ jobs:
         with:
           fetch-depth: 0 # hace falta el historial completo para diffear base..head
 
-      - uses: JoniMartin27/veredicto@d5dc90b55b4cd539d7537ca2cc354d7a7b0862f7
+      - uses: JoniMartin27/veredicto@v0
         with:
           mode: warn
         env:
