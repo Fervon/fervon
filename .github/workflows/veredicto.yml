@@ -26,9 +26,10 @@ jobs:
         with:
           fetch-depth: 0 # hace falta el historial completo para diffear base..head
 
-      - uses: JoniMartin27/veredicto@v0
+      - uses: JoniMartin27/veredicto@d5dc90b55b4cd539d7537ca2cc354d7a7b0862f7
         with:
           mode: warn
         env:
           # Sin esto el reporter no puede publicar el comentario fijo en el PR.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VEREDICTO_LICENSE: ${{ secrets.VEREDICTO_LICENSE }}
