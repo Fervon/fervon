@@ -47,6 +47,19 @@
 
 /* problem section: METR line + report link (external classes — CSP forbids inline style) */
 .metr-line{margin-top:32px}
+.metr-line a{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
+.metr-line a:hover{color:var(--spark)}
+
+/* local guard: the commands, in a terminal box; long lines wrap on a phone */
+.term{margin-top:16px;padding:16px 24px}
+.term pre{margin:0;white-space:pre-wrap}
+.term code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.8;color:var(--bone)}
+.term .tp{color:var(--ember)}
+.term .tc{color:var(--dim)}
+.desc.guard-note{margin-top:28px}
+.guard-note a{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
+.guard-note a:hover{color:var(--spark)}
+.guard-note b{color:var(--bone)}
 .report-link{margin-top:14px}
 .report-link a{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
 .report-link a:hover{color:var(--spark)}

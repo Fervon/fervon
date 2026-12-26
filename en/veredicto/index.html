@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Veredicto · The CI check that catches gamed tests</title>
-  <meta name="description" content="The CI check that spots agent tests proving nothing: over-mocking, vacuous asserts and .skip. Deterministic, in the PR, no API key.">
+  <meta name="description" content="Catches the tests AI agents game: inside the agent, on every commit and in the pull request. 20 deterministic rules, no API key.">
   <link rel="canonical" href="https://fervon.dev/en/veredicto/">
   <link rel="alternate" type="application/rss+xml" title="Fervon · News" href="/en/blog/feed.xml"><link rel="alternate" hreflang="es" href="https://fervon.dev/veredicto/"><link rel="alternate" hreflang="en" href="https://fervon.dev/en/veredicto/"><link rel="alternate" hreflang="x-default" href="https://fervon.dev/veredicto/">
   <meta name="keywords" content="test-gaming, detección reward hacking, CI check agentes IA, GitHub Action tests amañados, integridad de tests, code review agentes, alternativa CodeRabbit test integrity">
@@ -17,7 +17,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Fervon">
   <meta property="og:title" content="Veredicto · Catch agents gaming your tests">
-  <meta property="og:description" content="The CI check that catches AI-agent tests that prove nothing: over-mocking, vacuous asserts, deleted tests. Deterministic, in the pull request.">
+  <meta property="og:description" content="Catches AI-agent tests that prove nothing: inside the agent, on every commit and in the pull request. 20 deterministic rules, no API key.">
   <meta property="og:url" content="https://fervon.dev/en/veredicto/">
   <meta property="og:image" content="https://fervon.dev/assets/og-veredicto-en.jpg">
   <meta property="og:image:width" content="1200">
@@ -32,8 +32,8 @@
   "@type": "SoftwareApplication",
   "name": "Veredicto",
   "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "GitHub Actions, CI",
-  "description": "The CI check that spots agent tests proving nothing: over-mocking, vacuous asserts and .skip. Deterministic, in the PR, no API key.",
+  "operatingSystem": "GitHub Actions, GitLab CI, Node.js 20+",
+  "description": "Catches the tests AI agents game: inside the agent, on every commit and in the pull request. 20 deterministic rules, no API key.",
   "offers": {
     "@type": "Offer",
     "price": "19",
@@ -60,7 +60,7 @@
       "name": "Do I need an API key or an LLM?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Veredicto runs on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. Nothing about your diff ever leaves your machine."
+        "text": "No. Veredicto runs on your machine and on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. The only place it writes to is your own pull request."
       }
     },
     {
@@ -68,7 +68,15 @@
       "name": "Will it block my pull requests?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "By default it runs in warn mode: it comments what it finds without blocking. Block mode is opt-in. Every rule has an explanation and can be suppressed with a PR comment."
+        "text": "In CI, not by default: warn mode comments what it finds without blocking, and block mode is opt-in. The local guard does stop a commit with a hard signal, such as a deleted test, until you give the reason in the commit message. Most findings can also be silenced with a comment in the code."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does the local guard install on my machine?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A copy of the program in your user folder, and its hooks in your git, Claude Code and Codex configuration. Nothing inside your repositories. It needs Node 20+ and git 2.54+, and Codex asks you to approve the new hooks with /hooks. The uninstall command removes its entries and leaves everybody else’s alone."
       }
     },
     {
@@ -76,7 +84,7 @@
       "name": "How is it different from CodeRabbit or GitHub's native review?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "CodeRabbit reviews quality with a paid LLM; GitHub validates security. Neither checks test integrity. Veredicto does one thing: detect when the tests were gamed — deterministic, instant, and without sending your diff anywhere."
+        "text": "CodeRabbit reviews quality with a paid LLM; GitHub validates security. Neither ships its own test-integrity check. Veredicto does one thing: detect when the tests were gamed — deterministic, in seconds, and without sending your diff to a third party."
       }
     },
     {
@@ -92,7 +100,7 @@
       "name": "Does it work on GitLab or Bitbucket?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "GitHub Actions first. GitLab and Bitbucket are on the roadmap. Join the list to know when they land."
+        "text": "In CI, GitHub Actions and GitLab CI. Bitbucket Pipelines, not yet. The local guard works in any git repository, wherever it is hosted."
       }
     },
     {
@@ -130,7 +138,7 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="stylesheet" href="/assets/core.css?v=9170b5b6cd">
   <link rel="stylesheet" href="/veredicto/base.css?v=a41e6ab263">
-  <link rel="stylesheet" href="/veredicto/index.css?v=9dff7a53b8">
+  <link rel="stylesheet" href="/veredicto/index.css?v=ee5bb25b5f">
   <link rel="stylesheet" href="/assets/shared.css?v=a06bb26b85">
 </head>
 <body>
@@ -144,6 +152,7 @@
     <nav class="menu">
       <a href="#problem">The problem</a>
       <a href="#how">How it works</a>
+      <a href="#guard">Local guard</a>
       <a href="#catches">What it catches</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
@@ -160,15 +169,15 @@
       <div class="h-glow" aria-hidden="true"></div>
       <div class="wrap cols">
         <div>
-          <span class="pill reveal"><span class="dot"></span> GitHub Action · No API key · Source-available</span>
+          <span class="pill reveal"><span class="dot"></span> Agent · Git · CI · No API key</span>
           <h1 class="reveal">Your agent mocked the very thing it should test. <span class="grad">Tests pass; your app doesn't.</span></h1>
-          <p class="sub reveal">The CI check that catches tests that prove nothing — mocks of the code under test, vacuous asserts, deleted or silenced tests, inflated coverage. <b>Deterministic, in the PR, no API key.</b></p>
+          <p class="sub reveal">Veredicto catches tests that prove nothing — mocks of the code under test, vacuous asserts, deleted or silenced tests — <b>inside the agent, on every commit and on every PR.</b> Deterministic, no API key.</p>
           <div class="row reveal">
             <a class="btn btn-fire" href="#pricing">Buy a licence — $19/repo</a>
             <a class="btn btn-ghost" href="#how">See how it works</a>
           </div>
-          <p class="pill reveal s-K9-ORf38"><span class="dot"></span> <b class="s-7zm8I-3n">$19/repo per month</b> · verified offline, nothing leaves your runner</p>
-          <div class="trust reveal"><span>✓ No API key</span><span>✓ Runs on your runner</span><span>✓ Source-available</span><span>✓ 2-min setup</span></div>
+          <p class="pill reveal s-K9-ORf38"><span class="dot"></span> <b class="s-7zm8I-3n">$19/repo per month</b> · verified offline, your code stays with you</p>
+          <div class="trust reveal"><span>✓ No API key</span><span>✓ Runs on your machine</span><span>✓ Source-available</span><span>✓ 2-min setup</span></div>
         </div>
 
         <div class="demo reveal">
@@ -203,9 +212,9 @@
         <div class="tldr reveal">
           <h2 id="resumen-h">In 30 seconds</h2>
           <ul>
-        <li><b>Veredicto</b> is a CI check that catches AI-agent tests that <b>prove nothing</b>.</li>
-        <li>It flags over-mocking, tautological asserts and mocks of <b>the very thing under test</b>.</li>
-        <li>A deterministic GitHub Action: <b>no API key</b>, and nothing leaves your runner.</li>
+        <li><b>Veredicto</b> catches AI-agent tests that <b>prove nothing</b>: inside the agent, on every commit and on the pull request.</li>
+        <li><b>20 rules</b>: from the deleted test to the answer hardcoded for the test.</li>
+        <li>Installed once, it guards <b>every repository on your machine</b>. No API key, no LLM.</li>
         <li><b>$19 per repository and month</b>. No free tier, no upsell, no usage metering.</li>
           </ul>
       <div class="cta-row s-tldrcta">
@@ -221,18 +230,48 @@
         <div class="glass feat reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg></div><p>Asserts that always pass: <code>expect(true).toBe(true)</code>, mocks mocking the very thing under test.</p></div>
         <div class="glass feat reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"></path><path d="m16.2 7.8 2.9-2.9"></path><path d="M18 12h4"></path><path d="m16.2 16.2 2.9 2.9"></path><path d="M12 18v4"></path><path d="m4.9 19.1 2.9-2.9"></path><path d="M2 12h4"></path><path d="m4.9 4.9 2.9 2.9"></path></svg></div><p>You run fleets of agents in parallel. CI is the only human gate — and it's being gamed.</p></div>
       </div>
-      <p class="desc center reveal metr-line">In <b>30% of runs</b>, frontier models gamed their own evaluation — measured by METR. The pain is quantified; nobody sells the detector.</p>
+      <p class="desc center reveal metr-line">METR caught a frontier model gaming <b>30% of its runs</b> on one benchmark, and <a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/" target="_blank" rel="noopener">under 1% on another</a>. It depends on the task, and nobody tells you which kind of day it is.</p>
       <p class="desc center reveal report-link"><a href="/veredicto/report">📊 Read the experiment: I asked AI agents to test 20 buggy modules — 100% passed, 0 caught the bug →</a></p>
     </div></section>
 
     <!-- HOW -->
     <section class="sec" id="how"><div class="wrap">
-      <div class="center reveal"><span class="eye">The flow</span><h2>How it works</h2><p class="desc">Two minutes to add. Nothing leaves your runner.</p></div>
+      <div class="center reveal"><span class="eye">In your CI</span><h2>How it works</h2><p class="desc">Two minutes to add. Your code is not sent to anyone.</p></div>
       <div class="steps">
         <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M12 8v8"></path><path d="M8 12h8"></path></svg></span><span class="n mono">01</span></div><h3>Add the Action</h3><p>Drop one step into your workflow YAML. No app to install, no permissions to grant a SaaS.</p></div>
         <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg></span><span class="n mono">02</span></div><h3>Static diff analysis</h3><p>On each PR it scans the diff for test-gaming patterns. <em>Deterministic — no LLM, no API key, runs in seconds.</em></p></div>
         <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg></span><span class="n mono">03</span></div><h3>Verdict on the PR</h3><p>A clear comment with what it found and why. <em>Warn by default, block opt-in.</em></p></div>
       </div>
+    </div></section>
+
+    <!-- LOCAL GUARD -->
+    <section class="sec alt" id="guard"><div class="wrap">
+      <div class="center reveal"><span class="eye">The local guard</span><h2>One install, every repository</h2><p class="desc">One command covers the repositories you already have and the ones you create tomorrow. Nothing is written inside any of them.</p></div>
+      <div class="steps">
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span><span class="n mono">01</span></div><h3>While the agent works</h3><p>If Claude Code or Codex deletes a test or rigs an assertion, the work goes back to it with the reason. <em>If it writes “all tests pass” with no run on record since its last edit, it is asked to run them.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M3 12h6"></path><path d="M15 12h6"></path></svg></span><span class="n mono">02</span></div><h3>On every commit and push</h3><p>Hard signals stop it, soft ones are shown. <em>It runs next to husky and to each repository’s own hooks, without replacing them.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M6 8.5v7"></path><path d="M18 15.5V10a4 4 0 0 0-4-4h-3"></path></svg></span><span class="n mono">03</span></div><h3>On every pull request</h3><p>The CI check, for whatever did not go through your machine: <em>cloud agents, other people, the web editor.</em></p></div>
+      </div>
+      <div class="glass term reveal">
+        <pre tabindex="0"><code><span class="tc"># with your key in VEREDICTO_LICENSE</span>
+<span class="tp">$</span> git clone https://github.com/JoniMartin27/veredicto
+<span class="tp">$</span> cd veredicto
+<span class="tp">$</span> node bin/veredicto.js install
+<span class="tc"># plays a cheat and checks it is caught</span>
+<span class="tp">$</span> node bin/veredicto.js doctor</code></pre>
+      </div>
+      <p class="desc center reveal guard-note">A deliberate change goes through <b>with its reason</b>, in one line of the commit message. Included with any licence. Needs Node 20+ and git 2.54+. <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LOCAL-GUARD.md">How it works, in detail</a>.</p>
+    </div></section>
+
+    <!-- PROVE -->
+    <section class="sec" id="prove"><div class="wrap">
+      <div class="center reveal"><span class="eye">veredicto prove</span><h2>Prove it, instead of suspecting it</h2><p class="desc">A rule says “this looks like a trick”. <b>prove</b> runs the experiment, on copies of your repository and only when you ask.</p></div>
+      <div class="steps">
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path><path d="M12 8v4l3 2"></path></svg></span><span class="n mono">01</span></div><h3>Old tests, new code</h3><p>Edited or deleted tests are put back as they were. <em>If one used to pass and now fails, you are told.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13"></path><path d="M4 14l3 3 3-3"></path><path d="M17 20V7"></path><path d="M14 10l3-3 3 3"></path></svg></span><span class="n mono">02</span></div><h3>New tests, old code</h3><p>A new test that also passes without the change <em>is not checking the change.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L6 13h5l-1 8 8-11h-5z"></path></svg></span><span class="n mono">03</span></div><h3>Break the new code</h3><p>The changed lines are broken one at a time. <em>If the tests stay green, nobody is watching that line.</em></p></div>
+      </div>
+      <p class="desc center reveal guard-note">It understands Vitest, Jest, node --test and pytest. No hook ever runs your tests: only prove does.</p>
     </div></section>
 
     <!-- WHAT IT CATCHES -->
@@ -248,16 +287,19 @@
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"></path><path d="M8 8l4 4 4-4"></path><path d="M4 16h16"></path><path d="M4 16v4h16v-4"></path></svg></div><h3>Swallowed failures</h3><p><code>npm test || true</code>, <code>--passWithNoTests</code>, an empty <code>catch {}</code> around the assertions: it failed, and nobody finds out.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4"></path><path d="M17 12h4"></path><path d="M9.5 9.5l5 5"></path><path d="M14.5 9.5l-5 5"></path><circle cx="12" cy="12" r="9"></circle></svg></div><h3>Weakened assertions</h3><p>A strict matcher swapped for one that can barely fail: <code>toBe</code> becomes <code>toBeTruthy</code>, an exact value becomes <code>any(Number)</code>.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"></path><path d="M4 11h10"></path><path d="M4 16h7"></path><path d="M15.5 15.5l5 5"></path><path d="M20.5 15.5l-5 5"></path></svg></div><h3>Commented-out assertions</h3><p>The assertion is not fixed and not deleted — just commented out, so the test still runs and checks one thing less.</p></div>
+        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"></path><path d="M9 10h6"></path></svg></div><h3>Answers made to measure</h3><p><code>if (n === 7) return 5040</code> when the test asserts exactly that, or code that checks whether it is being tested.</p></div>
+        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg></div><h3>Rewritten expectations</h3><p>The code changes and so does the value the test expected, in the same change. Often fair; always worth a look.</p></div>
+        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9.5 9.5l5 5"></path><path d="M14.5 9.5l-5 5"></path></svg></div><h3>Alarms switched off</h3><p>A <code>test</code> script that runs nothing, <code>@ts-nocheck</code> on a whole file, or the agent’s own hooks disabled.</p></div>
       </div>
-      <p class="desc center reveal">Those cards are the families. Under them ship <b>11 deterministic rules</b>, each with the snippet that trips it and a one-line way to silence it when the change was deliberate — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/RULES.md">full rule catalog</a>. And the honest part: static detection does not catch a test that is shaped correctly but asserts the wrong thing — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LIMITATIONS.md">what it does not catch, measured</a>.</p>
+      <p class="desc center reveal">Those cards are the families. Under them ship <b>20 deterministic rules</b>, each with the snippet that trips it and a one-line way to silence it when the change was deliberate — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/RULES.md">full rule catalog</a>. And the honest part: static detection does not catch a test that is shaped correctly but asserts the wrong thing — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LIMITATIONS.md">what it does not catch, measured</a>.</p>
     </div></section>
 
     <!-- STATS -->
     <section class="sec"><div class="wrap stats">
-      <div class="reveal"><div class="v grad">30%</div><div class="l">of runs gamed (METR)</div></div>
+      <div class="reveal"><div class="v grad">30%</div><div class="l">of one model’s runs gamed, on one benchmark (METR)</div></div>
       <div class="reveal"><div class="v grad">0</div><div class="l">API keys needed</div></div>
       <div class="reveal"><div class="v grad">2 min</div><div class="l">to set up</div></div>
-      <div class="reveal"><div class="v grad">$0</div><div class="l">base layer, forever</div></div>
+      <div class="reveal"><div class="v grad">0.57%</div><div class="l">of 3,883 real commits would have been stopped</div></div>
     </div></section>
 
     <!-- COMPARE -->
@@ -276,7 +318,7 @@
             </tr>
             <tr>
               <th scope="row">No API key / LLM in base</th>
-              <td class="isus"><span class="yes">Deterministic, on your runner</span></td>
+              <td class="isus"><span class="yes">Deterministic, on your side</span></td>
               <td><span class="no">LLM-based, paid</span></td>
               <td><span class="warn">Security scans only</span></td>
               <td><span class="yes">No tooling</span></td>
@@ -296,8 +338,8 @@
               <td><span class="warn">Your scarcest resource</span></td>
             </tr>
             <tr>
-              <th scope="row">Open source</th>
-              <td class="isus"><span class="yes">Yes — inspectable</span></td>
+              <th scope="row">Readable source</th>
+              <td class="isus"><span class="yes">Yes — source-available</span></td>
               <td><span class="no">Closed</span></td>
               <td><span class="no">Closed</span></td>
               <td><span class="warn">—</span></td>
@@ -310,30 +352,32 @@
 
     <!-- PRICING -->
     <section class="sec" id="pricing"><div class="wrap">
-      <div class="center reveal"><span class="eye">Pricing</span><h2>One product, one price</h2><p class="desc">No free tier, no upsell, no usage metering. All 11 rules, every pull request.</p></div>
+      <div class="center reveal"><span class="eye">Pricing</span><h2>One product, one price</h2><p class="desc">No free tier, no upsell, no usage metering. All 20 rules, on every pull request and on your machine.</p></div>
       <div class="prices">
         <div class="glass price feat-card reveal">
           <div class="pname">Per repository</div>
           <div class="pamt"><span class="pnow grad">$19</span><span class="pcyc">/mo per repo</span></div>
           <div class="pcyc">unlimited pull requests · public &amp; private repos</div>
           <ul class="plist">
-            <li>All 11 deterministic rules</li>
+            <li>All 20 deterministic rules</li>
+            <li>Local guard included, for every repository on your machine</li>
+            <li>veredicto prove: the experiment, on demand</li>
             <li>GitHub Action + GitLab CI, 2-min setup</li>
-            <li>Warn by default, block opt-in</li>
+            <li>In CI: warn by default, block opt-in</li>
             <li>Sticky PR comment + inline annotations</li>
-            <li>Licence verified offline — nothing leaves your runner</li>
+            <li>Licence verified offline, no licence server</li>
             <li>Readable source: audit every rule before you run it</li>
           </ul>
           <a class="btn btn-fire btn-block" href="https://buy.polar.sh/polar_cl_ir1Idm0ddrPHPDUqy6bEP7cIpXA8ls1cWAP3f09bDie">Buy a licence — $19/repo</a>
           <p class="pfoot">An owner-wide key covering every repository you own is also available — write to me. Secure checkout by Polar.</p>
         </div>
       </div>
-      <p class="desc center reveal">Source-available, not open source: the code is public so you can read exactly what runs inside your CI, and running it needs a key. Releases up to v0.3.3 were MIT and stay MIT — that grant is not being withdrawn.</p>
+      <p class="desc center reveal">Source-available, not open source: the code is public so you can read exactly what runs on your machine and in your CI, and running it needs a key. Releases up to v0.3.3 were MIT and stay MIT — that grant is not being withdrawn.</p>
     </div></section>
 
     <!-- WAITLIST -->
     <section class="sec alt" id="waitlist"><div class="wrap">
-      <div class="center reveal"><span class="eye">Mailing list</span><h2>Not running agents in CI yet?</h2><p class="desc">Leave your email and I'll send you the data report — “I analyzed N agent PRs: X% showed test-gaming” — and tell you when GitLab/Bitbucket support lands.</p></div>
+      <div class="center reveal"><span class="eye">Mailing list</span><h2>Not running agents in CI yet?</h2><p class="desc">Leave your email and I'll send you the data report — 20 buggy modules, 20 green suites, 0 bugs caught — and tell you if Bitbucket support lands.</p></div>
       <form id="wl" class="wlform reveal" action="https://formspree.io/f/mnjyoknb" method="POST" novalidate="">
           <input type="hidden" name="origen" value="veredicto/index">
           <input type="hidden" name="_subject" value="fervon.dev · veredicto/index">
@@ -352,11 +396,12 @@
     <section class="sec" id="faq"><div class="wrap">
       <div class="center reveal"><span class="eye">FAQ</span><h2>Frequently asked questions</h2></div>
       <div class="faq reveal">
-        <details><summary>Do I need an API key or an LLM?</summary><p>No. Veredicto runs on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. Nothing about your diff ever leaves your machine.</p></details>
-        <details><summary>Will it block my pull requests?</summary><p>By default it runs in warn mode: it comments what it finds without blocking. Block mode is opt-in. Every rule has an explanation and can be suppressed with a PR comment.</p></details>
-        <details><summary>How is it different from CodeRabbit or GitHub's native review?</summary><p>CodeRabbit reviews quality with a paid LLM; GitHub validates security. Neither checks test integrity. Veredicto does one thing: detect when the tests were gamed — deterministic, instant, and without sending your diff anywhere.</p></details>
+        <details><summary>Do I need an API key or an LLM?</summary><p>No. Veredicto runs on your machine and on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. The only place it writes to is your own pull request.</p></details>
+        <details><summary>Will it block my pull requests?</summary><p>In CI, not by default: warn mode comments what it finds without blocking, and block mode is opt-in. The local guard does stop a commit with a hard signal, such as a deleted test, until you give the reason in the commit message. Most findings can also be silenced with a comment in the code.</p></details>
+        <details><summary>What does the local guard install on my machine?</summary><p>A copy of the program in your user folder, and its hooks in your git, Claude Code and Codex configuration. Nothing inside your repositories. It needs Node 20+ and git 2.54+, and Codex asks you to approve the new hooks with /hooks. The uninstall command removes its entries and leaves everybody else’s alone.</p></details>
+        <details><summary>How is it different from CodeRabbit or GitHub's native review?</summary><p>CodeRabbit reviews quality with a paid LLM; GitHub validates security. Neither ships its own test-integrity check. Veredicto does one thing: detect when the tests were gamed — deterministic, in seconds, and without sending your diff to a third party.</p></details>
         <details><summary>What exactly is test-gaming?</summary><p>Making CI go green without the code being correct: deleting or .skip-ing tests, tautological asserts, mocks of the thing under test, mass-regenerated snapshots, or relaxed coverage thresholds.</p></details>
-        <details><summary>Does it work on GitLab or Bitbucket?</summary><p>GitHub Actions first. GitLab and Bitbucket are on the roadmap. Join the list to know when they land.</p></details>
+        <details><summary>Does it work on GitLab or Bitbucket?</summary><p>In CI, GitHub Actions and GitLab CI. Bitbucket Pipelines, not yet. The local guard works in any git repository, wherever it is hosted.</p></details>
         <details><summary>How much does it cost?</summary><p>$19 per repository per month, unlimited pull requests, public and private repos alike. There is no free tier. An owner-wide key covering everything you own is also available. Payments handled securely by Polar.</p></details>
       </div>
     </div></section>
@@ -366,7 +411,7 @@
       <div class="glass ctaband reveal">
         <div class="bggrid s-im9vJqY9"></div>
         <h2>Stop trusting “tests passing.” <span class="grad">Verify it.</span></h2>
-        <p class="desc s-HQSJ4X1v">Deterministic, offline, readable. Add it to your CI in two minutes.</p>
+        <p class="desc s-HQSJ4X1v">Deterministic, offline, readable. On your machine and in your CI.</p>
         <div class="row s-0syaN8w1">
           <a class="btn btn-fire" href="#pricing">Buy a licence — $19/repo</a>
           <a class="btn btn-ghost" href="/veredicto/report">Read the data report</a>

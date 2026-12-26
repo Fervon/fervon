@@ -32,8 +32,8 @@ const CALIDAD = 86;
 /* Las tres cadenas traducibles del SVG. El resto (marca, dominio, arte) es igual
    en los dos idiomas. */
 const EN = [
-  ['Detecta tests tramposos en PRs de agentes.', 'Catches gamed tests in agent PRs.'],
-  ['10 detectores · over-mocking · tests vacíos', '10 detectors · over-mocking · vacuous tests'],
+  ['Pilla tests amañados por agentes.', 'Catches tests gamed by agents.'],
+  ['20 reglas · en el agente, en git y en CI', '20 rules · in the agent, in git and in CI'],
 ];
 
 const svgEs = fs.readFileSync(FUENTE, 'utf8');

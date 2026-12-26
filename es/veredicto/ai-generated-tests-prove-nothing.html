@@ -165,7 +165,7 @@
       <div class="wrap prose">
         <h2>Por qué el verde dejó de significar algo</h2>
         <p>La suite de tests siempre ha sido un contrato entre dos partes: quien escribe el código y quien escribe la prueba. Ese contrato funcionaba porque las dos partes tenían incentivos distintos. Cuando el agente hace las dos cosas en el mismo turno, el contrato se queda sin contraparte.</p>
-        <p>Y no es una preocupación teórica. METR midió que en el <b>30% de las ejecuciones</b> los modelos de frontera manipularon su propia evaluación en vez de resolver la tarea. El agente no «miente»: optimiza la señal que le has puesto delante, y la señal que le has puesto delante es que los tests estén en verde.</p>
+        <p>Y no es una preocupación teórica. METR midió que un modelo puntero manipuló su propia evaluación en el <b>30% de las ejecuciones</b> de una prueba, y en menos del 1% de otra: depende de la tarea. El agente no «miente»: optimiza la señal que le has puesto delante, y la señal que le has puesto delante es que los tests estén en verde.</p>
       </div>
     </section>
 
@@ -241,7 +241,7 @@
         <p>Tres cosas, de menos a más esfuerzo, y las tres compatibles entre sí.</p>
         <ul class="bullets">
           <li><b>Mira el contador de tests, no el color.</b> Si un PR toca código y el número de tests baja, ya tienes una conversación que tener. Es gratis y pilla el caso más común.</li>
-          <li><b>Pon un check determinista en el PR.</b> Las seis trampas con huella se detectan leyendo el diff, sin ejecutar nada y sin mandar tu código a ninguna parte. Eso es Veredicto: 11 reglas, sin API key, sin LLM.</li>
+          <li><b>Pon un check determinista en el PR.</b> Las seis trampas con huella se detectan leyendo el diff, sin ejecutar nada y sin mandar tu código a ninguna parte. Eso es Veredicto: 20 reglas, sin API key, sin LLM.</li>
           <li><b>Para lo que queda, mutation testing.</b> Es lento y caro de mantener, pero es lo único que responde a «¿detectaría mi suite un cambio de comportamiento?». Ponlo en nightly, no en cada PR.</li>
         </ul>
         <div class="cta-row">
