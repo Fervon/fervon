@@ -161,6 +161,7 @@ const SCHEMA_STRINGS = {
     'Fundador y única persona de Fervon. Dirige flotas de agentes de IA que construyen productos local-first y herramientas open source.':
       'Founder and sole person behind Fervon. He directs fleets of AI agents that build local-first products and open-source tools.',
     'Productos de Fervon': 'Fervon products',
+    'Licencia por repositorio y mes, pull requests ilimitados': 'Licence per repository per month, unlimited pull requests',
     /* Los servicios del negocio, emparejados por posición desde la lista
        compartida con seo-business-schema.mjs. */
     ...Object.fromEntries(SERVICE_TYPE.es.map((s, i) => [s, SERVICE_TYPE.en[i]])),

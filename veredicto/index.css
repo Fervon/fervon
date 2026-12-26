@@ -29,7 +29,7 @@
 /* "what it catches" grid uses .cards/.feat from core.css + base.css */
 .catch h3{font-size:15px;font-weight:700;margin:12px 0 6px;color:var(--bone)}
 .catch p{font-size:13.5px;color:var(--ash)}
-.catch p code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:rgba(110,118,129,.18);padding:1px 5px;border-radius:5px;color:var(--spark)}
+.catch p code{white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:rgba(110,118,129,.18);padding:1px 5px;border-radius:5px;color:var(--spark)}
 .catch .tagp{display:inline-block;margin-top:10px;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;font-weight:700;border-radius:6px;padding:2px 8px}
 .tagp.free{background:rgba(143,208,107,.14);color:#8FD06B;border:1px solid rgba(143,208,107,.4)}
 .tagp.pro{background:rgba(255,106,0,.12);color:var(--ember);border:1px solid rgba(255,106,0,.4)}
@@ -47,6 +47,26 @@
 
 /* problem section: METR line + report link (external classes — CSP forbids inline style) */
 .metr-line{margin-top:32px}
+.metr-line a{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
+.metr-line a:hover{color:var(--spark)}
+
+/* The menu has six entries here, one more than its siblings: tighter until it fits. */
+@media(min-width:881px) and (max-width:1060px){
+  .nav .menu{gap:14px;font-size:13px}
+  .nav .menu a,.nav .act .btn{white-space:nowrap}
+  .nav .act .btn{padding:10px 14px;font-size:14px}
+}
+
+/* local guard: the commands, in a terminal box; long lines wrap on a phone */
+.term{margin-top:16px;padding:16px 24px}
+.term pre{margin:0;white-space:pre-wrap}
+.term code{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:13.5px;line-height:1.8;color:var(--bone)}
+.term .tp{color:var(--ember)}
+.term .tc{color:var(--dim)}
+.desc.sec-note{margin-top:28px}
+.sec-note a{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
+.sec-note a:hover{color:var(--spark)}
+.sec-note b{color:var(--bone)}
 .report-link{margin-top:14px}
 .report-link a{color:var(--amber);text-decoration:underline;text-underline-offset:2px}
 .report-link a:hover{color:var(--spark)}

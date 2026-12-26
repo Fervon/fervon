@@ -142,7 +142,7 @@ Show HN: Veredicto – deterministic checks for AI agents gaming your tests
 **URL:** `https://fervon.dev/veredicto/`  ← la landing, no el repo: el precio se
 ve en la primera pantalla y nadie puede decir que se lo escondiste.
 
-Cuerpo: qué hace, las 11 reglas, **$19/repo/mes en la primera línea**, 0
+Cuerpo: qué hace, las 20 reglas, **$19/repo/mes en la primera línea**, 0
 dependencias / sin API key / sin red / licencia verificada offline, el `warn` por
 defecto que nunca bloquea, y el enlace a LIMITATIONS arriba, no abajo.
 

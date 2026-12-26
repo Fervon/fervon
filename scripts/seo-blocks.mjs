@@ -411,10 +411,10 @@ const PAGES = {
   'veredicto/index.html': {
     dir: 'es',
     tldr: [
-      { es: '<b>Veredicto</b> es un check de CI que pilla los tests de agentes de IA que <b>no prueban nada</b>.', en: '<b>Veredicto</b> is a CI check that catches AI-agent tests that <b>prove nothing</b>.' },
-      { es: 'Detecta over-mocking, asserts tautológicos y mocks de justo <b>aquello que se debía testear</b>.', en: 'It flags over-mocking, tautological asserts and mocks of <b>the very thing under test</b>.' },
-      { es: 'Es una GitHub Action determinista: <b>sin API key</b> y sin que nada salga de tu runner.', en: 'A deterministic GitHub Action: <b>no API key</b>, and nothing leaves your runner.' },
-      { es: '<b>$19 por repositorio</b>, pago único. Sin tier gratis, sin upsell y sin contar ejecuciones.', en: '<b>$19 per repository</b>, one payment. No free tier, no upsell, no usage metering.' },
+      { es: '<b>Veredicto</b> pilla los tests de agentes de IA que <b>no prueban nada</b>: dentro del agente, en cada commit y en el pull request.', en: '<b>Veredicto</b> catches AI-agent tests that <b>prove nothing</b>: inside the agent, on every commit and on the pull request.' },
+      { es: '<b>20 reglas</b>: del test borrado a la respuesta escrita a medida del test.', en: '<b>20 rules</b>: from the deleted test to the answer hardcoded for the test.' },
+      { es: 'Se instala una vez y vigila <b>todos los repos de tu máquina</b>. Sin API key y sin LLM.', en: 'Installed once, it guards <b>every repository on your machine</b>. No API key, no LLM.' },
+      { es: '<b>$19 por repositorio y mes</b>. Sin tier gratis, sin upsell y sin contar ejecuciones.', en: '<b>$19 per repository and month</b>. No free tier, no upsell, no usage metering.' },
     ],
     tldrCta: { href: '#pricing', es: 'Comprar licencia', en: 'Buy a licence' },
     related: ['report', 'lookspan', 'claudescope'],

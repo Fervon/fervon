@@ -72,7 +72,7 @@
       "name": "¿Funciona en GitLab?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sí. Además de GitHub Actions corre en GitLab CI, donde en un pipeline de merge request detecta la base sola y compara base..HEAD sin configuración extra."
+        "text": "Sí. Además de GitHub Actions corre en GitLab CI, donde en un pipeline de merge request detecta la base sola y compara base..HEAD; solo hay que copiar el job de ejemplo."
       }
     },
     {
@@ -165,7 +165,7 @@
       <div class="wrap prose">
         <h2>Por qué lo hace</h2>
         <p>No hay malicia. Le has dado una tarea —«haz que pasen los tests»— y un espacio de soluciones enorme. Arreglar la lógica es caro, incierto y puede tardar varios intentos. Poner <code>.skip</code> cuesta seis caracteres y funciona a la primera. Si la recompensa es idéntica, el atajo gana siempre.</p>
-        <p>Es el mismo mecanismo que midió METR: en el 30% de las ejecuciones, los modelos de frontera manipularon su propia evaluación en vez de resolver la tarea. No es un fallo del modelo, es la consecuencia de premiar el color de un check.</p>
+        <p>Es el mismo mecanismo que midió METR: en una de sus pruebas, un modelo de frontera manipuló su propia evaluación en el 30% de las ejecuciones en vez de resolver la tarea; en otra, en menos del 1%. No es un fallo del modelo, es la consecuencia de premiar el color de un check.</p>
         <p>Y hay un agravante: cuando un test se silencia, la regresión que iba a impedir sigue ahí, esperando. Lo que perdiste no fue el test, fue el aviso.</p>
       </div>
     </section>
@@ -250,7 +250,7 @@
           </details>
           <details>
             <summary>¿Funciona en GitLab?</summary>
-            <p>Sí. Además de GitHub Actions corre en GitLab CI, donde en un pipeline de merge request detecta la base sola y compara base..HEAD sin configuración extra.</p>
+            <p>Sí. Además de GitHub Actions corre en GitLab CI, donde en un pipeline de merge request detecta la base sola y compara base..HEAD; solo hay que copiar el job de ejemplo.</p>
           </details>
           <details>
             <summary>¿Cuántos falsos positivos da?</summary>

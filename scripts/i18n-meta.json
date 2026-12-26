@@ -194,9 +194,9 @@
   "/veredicto/": {
     "en": {
       "title": "Veredicto · The CI check that catches gamed tests",
-      "desc": "The CI check that spots agent tests proving nothing: over-mocking, vacuous asserts and .skip. Deterministic, in the PR, no API key.",
+      "desc": "Catches the tests AI agents game: inside the agent, on every commit and in the pull request. 20 deterministic rules, no API key.",
       "ogTitle": "Veredicto · Catch agents gaming your tests",
-      "ogDesc": "The CI check that catches AI-agent tests that prove nothing: over-mocking, vacuous asserts, deleted tests. Deterministic, in the pull request."
+      "ogDesc": "Catches AI-agent tests that prove nothing: inside the agent, on every commit and in the pull request. 20 deterministic rules, no API key."
     }
   },
   "_comentario": "title/description/og por URL y por idioma. Los <title> y las descripciones NO viven en atributos data-*, así que sin esta tabla las páginas generadas heredaban el meta del idioma original — que es el peor error posible, porque el título es lo que Google muestra. Límites: título <=60 caracteres, descripción <=160.",
