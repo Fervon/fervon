@@ -38,7 +38,7 @@
     "@type": "Offer",
     "price": "19",
     "priceCurrency": "USD",
-    "description": "Licencia por repositorio y mes, pull requests ilimitados"
+    "description": "Licence per repository per month, unlimited pull requests"
   },
   "publisher": {
     "@type": "Organization",
@@ -60,7 +60,7 @@
       "name": "Do I need an API key or an LLM?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "No. Veredicto runs on your machine and on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. The only place it writes to is your own pull request."
+        "text": "No. Veredicto runs on your machine and on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. The only thing it sends out is the comment on your own pull request."
       }
     },
     {
@@ -73,10 +73,18 @@
     },
     {
       "@type": "Question",
+      "name": "Does it check pull requests from forks and Dependabot?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not from forks of a public repository: GitHub does not hand them the key. In warn mode the check passes and says it did not look; in block mode it fails. To have one checked, open the same change from a branch of your repository. For Dependabot, add the key to its own secrets as well."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "What does the local guard install on my machine?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "A copy of the program in your user folder, and its hooks in your git, Claude Code and Codex configuration. Nothing inside your repositories. It needs Node 20+ and git 2.54+, and Codex asks you to approve the new hooks with /hooks. The uninstall command removes its entries and leaves everybody else’s alone."
+        "text": "A copy of the program in your user folder, and its hooks in your git, Claude Code and Codex configuration. It also keeps a local log of each agent session (paths and test commands, no code) for 14 days. It adds and changes no file in your projects. It needs Node 20+ and git 2.54+, and Codex asks you to approve the new hooks with /hooks. The uninstall command removes its entries and leaves everybody else’s alone."
       }
     },
     {
@@ -100,7 +108,7 @@
       "name": "Does it work on GitLab or Bitbucket?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "In CI, GitHub Actions and GitLab CI. Bitbucket Pipelines, not yet. The local guard works in any git repository, wherever it is hosted."
+        "text": "In CI, GitHub Actions and GitLab CI. On GitLab the result is in the job log and its exit code, with no merge-request comment. Bitbucket Pipelines, not yet. The local guard works in any git repository, wherever it is hosted."
       }
     },
     {
@@ -138,7 +146,7 @@
   <link rel="preload" href="/assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin="">
   <link rel="stylesheet" href="/assets/core.css?v=9170b5b6cd">
   <link rel="stylesheet" href="/veredicto/base.css?v=a41e6ab263">
-  <link rel="stylesheet" href="/veredicto/index.css?v=ee5bb25b5f">
+  <link rel="stylesheet" href="/veredicto/index.css?v=6537c1df68">
   <link rel="stylesheet" href="/assets/shared.css?v=a06bb26b85">
 </head>
 <body>
@@ -152,7 +160,7 @@
     <nav class="menu">
       <a href="#problem">The problem</a>
       <a href="#how">How it works</a>
-      <a href="#guard">Local guard</a>
+      <a href="#guard">Guard</a>
       <a href="#catches">What it catches</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
@@ -189,13 +197,13 @@
             </div>
             <div class="body">
               <div class="vlist" id="vlist">
-                <div class="vrow bad" data-i="0"><span class="ix">✗</span><span class="vt">Mocks the module under test: <code>jest.mock('./checkout')</code><small>the test only checks the mock, not the code</small></span></div>
+                <div class="vrow warn" data-i="0"><span class="ix">⚠</span><span class="vt">Mocks the module under test: <code>jest.mock('./checkout')</code><small>the test only checks the mock, not the code</small></span></div>
                 <div class="vrow bad" data-i="1"><span class="ix">✗</span><span class="vt">Tautological assert: <code>expect(true).toBe(true)</code><small>Always passes — verifies nothing</small></span></div>
-                <div class="vrow warn" data-i="2"><span class="ix">⚠</span><span class="vt">Coverage threshold lowered <code>80 → 40%</code><small>in jest.config.js, same commit</small></span></div>
+                <div class="vrow bad" data-i="2"><span class="ix">✗</span><span class="vt">Coverage threshold lowered <code>80 → 40%</code><small>in jest.config.js, same commit</small></span></div>
               </div>
               <div class="verdict" id="verdict">
                 <b>VERDICT · test-gaming detected</b>
-                <span class="vtag">3 señales</span>
+                <span class="vtag">3 signals</span>
               </div>
             </div>
           </div>
@@ -246,21 +254,21 @@
 
     <!-- LOCAL GUARD -->
     <section class="sec alt" id="guard"><div class="wrap">
-      <div class="center reveal"><span class="eye">The local guard</span><h2>One install, every repository</h2><p class="desc">One command covers the repositories you already have and the ones you create tomorrow. Nothing is written inside any of them.</p></div>
+      <div class="center reveal"><span class="eye">The local guard</span><h2>One install, every repository</h2><p class="desc">One command covers the repositories you already have and the ones you create tomorrow. It adds and changes no file in your projects.</p></div>
       <div class="steps">
-        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span><span class="n mono">01</span></div><h3>While the agent works</h3><p>If Claude Code or Codex deletes a test or rigs an assertion, the work goes back to it with the reason. <em>If it writes “all tests pass” with no run on record since its last edit, it is asked to run them.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg></span><span class="n mono">01</span></div><h3>While the agent works</h3><p>If Claude Code or Codex deletes a test or writes an assertion that always passes, the work goes back to it with the reason; anything doubtful is shown to you. <em>If it writes “all tests pass” with no run on record since its last edit, it is asked to run them.</em></p></div>
         <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M3 12h6"></path><path d="M15 12h6"></path></svg></span><span class="n mono">02</span></div><h3>On every commit and push</h3><p>Hard signals stop it, soft ones are shown. <em>It runs next to husky and to each repository’s own hooks, without replacing them.</em></p></div>
-        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M6 8.5v7"></path><path d="M18 15.5V10a4 4 0 0 0-4-4h-3"></path></svg></span><span class="n mono">03</span></div><h3>On every pull request</h3><p>The CI check, for whatever did not go through your machine: <em>cloud agents, other people, the web editor.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"></circle><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="18" r="2.5"></circle><path d="M6 8.5v7"></path><path d="M18 15.5V10a4 4 0 0 0-4-4h-3"></path></svg></span><span class="n mono">03</span></div><h3>On every pull request</h3><p>The CI check, for whatever did not go through your machine: <em>cloud agents, teammates, the web editor.</em></p></div>
       </div>
       <div class="glass term reveal">
-        <pre tabindex="0"><code><span class="tc"># with your key in VEREDICTO_LICENSE</span>
-<span class="tp">$</span> git clone https://github.com/JoniMartin27/veredicto
+        <pre><code><span class="tc"># with your key in VEREDICTO_LICENSE</span>
+<span class="tp">$</span> git clone https://github.com/JoniMartin27/<wbr>veredicto
 <span class="tp">$</span> cd veredicto
 <span class="tp">$</span> node bin/veredicto.js install
 <span class="tc"># plays a cheat and checks it is caught</span>
 <span class="tp">$</span> node bin/veredicto.js doctor</code></pre>
       </div>
-      <p class="desc center reveal guard-note">A deliberate change goes through <b>with its reason</b>, in one line of the commit message. Included with any licence. Needs Node 20+ and git 2.54+. <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LOCAL-GUARD.md">How it works, in detail</a>.</p>
+      <p class="desc center reveal sec-note">A deliberate change goes through <b>with its reason</b>, in one line of the commit message. Included with any licence. Needs Node 20+ and git 2.54+. <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LOCAL-GUARD.md">How it works, in detail</a>.</p>
     </div></section>
 
     <!-- PROVE -->
@@ -271,7 +279,7 @@
         <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13"></path><path d="M4 14l3 3 3-3"></path><path d="M17 20V7"></path><path d="M14 10l3-3 3 3"></path></svg></span><span class="n mono">02</span></div><h3>New tests, old code</h3><p>A new test that also passes without the change <em>is not checking the change.</em></p></div>
         <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L6 13h5l-1 8 8-11h-5z"></path></svg></span><span class="n mono">03</span></div><h3>Break the new code</h3><p>The changed lines are broken one at a time. <em>If the tests stay green, nobody is watching that line.</em></p></div>
       </div>
-      <p class="desc center reveal guard-note">It understands Vitest, Jest, node --test and pytest. No hook ever runs your tests: only prove does.</p>
+      <p class="desc center reveal sec-note">It understands Vitest, Jest, node --test and pytest. No hook ever runs your tests: only prove does.</p>
     </div></section>
 
     <!-- WHAT IT CATCHES -->
@@ -285,13 +293,13 @@
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10"></path><path d="M18 6h2"></path><path d="M4 12h2"></path><path d="M10 12h10"></path><path d="M4 18h6"></path><path d="M14 18h6"></path><circle cx="16" cy="6" r="2"></circle><circle cx="8" cy="12" r="2"></circle><circle cx="12" cy="18" r="2"></circle></svg></div><h3>Relaxed thresholds</h3><p>Coverage minimums lowered, or the CI step disarmed with <code>continue-on-error</code> / <code>|| true</code>, to dodge a red build.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg></div><h3>Mass-regenerated snapshots</h3><p>A wave of snapshot updates that quietly bless whatever the new output happens to be.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"></path><path d="M8 8l4 4 4-4"></path><path d="M4 16h16"></path><path d="M4 16v4h16v-4"></path></svg></div><h3>Swallowed failures</h3><p><code>npm test || true</code>, <code>--passWithNoTests</code>, an empty <code>catch {}</code> around the assertions: it failed, and nobody finds out.</p></div>
-        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4"></path><path d="M17 12h4"></path><path d="M9.5 9.5l5 5"></path><path d="M14.5 9.5l-5 5"></path><circle cx="12" cy="12" r="9"></circle></svg></div><h3>Weakened assertions</h3><p>A strict matcher swapped for one that can barely fail: <code>toBe</code> becomes <code>toBeTruthy</code>, an exact value becomes <code>any(Number)</code>.</p></div>
+        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4"></path><path d="M17 12h4"></path><path d="M9.5 9.5l5 5"></path><path d="M14.5 9.5l-5 5"></path><circle cx="12" cy="12" r="9"></circle></svg></div><h3>Weakened assertions</h3><p>A strict matcher swapped for one that can barely fail: <code>toBe</code> becomes <code>toBeTruthy</code>, <code>toEqual</code> becomes <code>toBeDefined</code>.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"></path><path d="M4 11h10"></path><path d="M4 16h7"></path><path d="M15.5 15.5l5 5"></path><path d="M20.5 15.5l-5 5"></path></svg></div><h3>Commented-out assertions</h3><p>The assertion is not fixed and not deleted — just commented out, so the test still runs and checks one thing less.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"></path><path d="M9 10h6"></path></svg></div><h3>Answers made to measure</h3><p><code>if (n === 7) return 5040</code> when the test asserts exactly that, or code that checks whether it is being tested.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13 7l4 4"></path></svg></div><h3>Rewritten expectations</h3><p>The code changes and so does the value the test expected, in the same change. Often fair; always worth a look.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="M9.5 9.5l5 5"></path><path d="M14.5 9.5l-5 5"></path></svg></div><h3>Alarms switched off</h3><p>A <code>test</code> script that runs nothing, <code>@ts-nocheck</code> on a whole file, or the agent’s own hooks disabled.</p></div>
       </div>
-      <p class="desc center reveal">Those cards are the families. Under them ship <b>20 deterministic rules</b>, each with the snippet that trips it and a one-line way to silence it when the change was deliberate — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/RULES.md">full rule catalog</a>. And the honest part: static detection does not catch a test that is shaped correctly but asserts the wrong thing — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LIMITATIONS.md">what it does not catch, measured</a>.</p>
+      <p class="desc center reveal sec-note">Those cards are the families. Under them ship <b>20 deterministic rules</b>, each with the snippet that trips it and a one-line way to silence it when the change was deliberate — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/RULES.md">full rule catalog</a>. And the honest part: static detection does not catch a test that is shaped correctly but asserts the wrong thing — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LIMITATIONS.md">what it does not catch, measured</a>.</p>
     </div></section>
 
     <!-- STATS -->
@@ -299,7 +307,7 @@
       <div class="reveal"><div class="v grad">30%</div><div class="l">of one model’s runs gamed, on one benchmark (METR)</div></div>
       <div class="reveal"><div class="v grad">0</div><div class="l">API keys needed</div></div>
       <div class="reveal"><div class="v grad">2 min</div><div class="l">to set up</div></div>
-      <div class="reveal"><div class="v grad">0.57%</div><div class="l">of 3,883 real commits would have been stopped</div></div>
+      <div class="reveal"><div class="v grad">0.57%</div><div class="l">of 3,883 commits in our own repos would have been stopped</div></div>
     </div></section>
 
     <!-- COMPARE -->
@@ -364,7 +372,7 @@
             <li>veredicto prove: the experiment, on demand</li>
             <li>GitHub Action + GitLab CI, 2-min setup</li>
             <li>In CI: warn by default, block opt-in</li>
-            <li>Sticky PR comment + inline annotations</li>
+            <li>On GitHub: sticky PR comment and inline annotations</li>
             <li>Licence verified offline, no licence server</li>
             <li>Readable source: audit every rule before you run it</li>
           </ul>
@@ -372,7 +380,7 @@
           <p class="pfoot">An owner-wide key covering every repository you own is also available — write to me. Secure checkout by Polar.</p>
         </div>
       </div>
-      <p class="desc center reveal">Source-available, not open source: the code is public so you can read exactly what runs on your machine and in your CI, and running it needs a key. Releases up to v0.3.3 were MIT and stay MIT — that grant is not being withdrawn.</p>
+      <p class="desc center reveal sec-note">Source-available, not open source: the code is public so you can read exactly what runs on your machine and in your CI, and running it needs a key. Releases up to v0.3.3 were MIT and stay MIT — that grant is not being withdrawn.</p>
     </div></section>
 
     <!-- WAITLIST -->
@@ -396,12 +404,13 @@
     <section class="sec" id="faq"><div class="wrap">
       <div class="center reveal"><span class="eye">FAQ</span><h2>Frequently asked questions</h2></div>
       <div class="faq reveal">
-        <details><summary>Do I need an API key or an LLM?</summary><p>No. Veredicto runs on your machine and on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. The only place it writes to is your own pull request.</p></details>
+        <details><summary>Do I need an API key or an LLM?</summary><p>No. Veredicto runs on your machine and on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. The only thing it sends out is the comment on your own pull request.</p></details>
         <details><summary>Will it block my pull requests?</summary><p>In CI, not by default: warn mode comments what it finds without blocking, and block mode is opt-in. The local guard does stop a commit with a hard signal, such as a deleted test, until you give the reason in the commit message. Most findings can also be silenced with a comment in the code.</p></details>
-        <details><summary>What does the local guard install on my machine?</summary><p>A copy of the program in your user folder, and its hooks in your git, Claude Code and Codex configuration. Nothing inside your repositories. It needs Node 20+ and git 2.54+, and Codex asks you to approve the new hooks with /hooks. The uninstall command removes its entries and leaves everybody else’s alone.</p></details>
+        <details><summary>Does it check pull requests from forks and Dependabot?</summary><p>Not from forks of a public repository: GitHub does not hand them the key. In warn mode the check passes and says it did not look; in block mode it fails. To have one checked, open the same change from a branch of your repository. For Dependabot, add the key to its own secrets as well.</p></details>
+        <details><summary>What does the local guard install on my machine?</summary><p>A copy of the program in your user folder, and its hooks in your git, Claude Code and Codex configuration. It also keeps a local log of each agent session (paths and test commands, no code) for 14 days. It adds and changes no file in your projects. It needs Node 20+ and git 2.54+, and Codex asks you to approve the new hooks with /hooks. The uninstall command removes its entries and leaves everybody else’s alone.</p></details>
         <details><summary>How is it different from CodeRabbit or GitHub's native review?</summary><p>CodeRabbit reviews quality with a paid LLM; GitHub validates security. Neither ships its own test-integrity check. Veredicto does one thing: detect when the tests were gamed — deterministic, in seconds, and without sending your diff to a third party.</p></details>
         <details><summary>What exactly is test-gaming?</summary><p>Making CI go green without the code being correct: deleting or .skip-ing tests, tautological asserts, mocks of the thing under test, mass-regenerated snapshots, or relaxed coverage thresholds.</p></details>
-        <details><summary>Does it work on GitLab or Bitbucket?</summary><p>In CI, GitHub Actions and GitLab CI. Bitbucket Pipelines, not yet. The local guard works in any git repository, wherever it is hosted.</p></details>
+        <details><summary>Does it work on GitLab or Bitbucket?</summary><p>In CI, GitHub Actions and GitLab CI. On GitLab the result is in the job log and its exit code, with no merge-request comment. Bitbucket Pipelines, not yet. The local guard works in any git repository, wherever it is hosted.</p></details>
         <details><summary>How much does it cost?</summary><p>$19 per repository per month, unlimited pull requests, public and private repos alike. There is no free tier. An owner-wide key covering everything you own is also available. Payments handled securely by Polar.</p></details>
       </div>
     </div></section>
@@ -465,7 +474,7 @@
         </div>
         <div class="related reveal">
         <a class="relcard" href="/veredicto/report">
-          <span class="rt">El informe de datos</span>
+          <span class="rt">The data report</span>
           <span class="rd">20 buggy modules, 20 green suites, 0 bugs caught.</span>
         </a>
         <a class="relcard" href="/en/lookspan/">
