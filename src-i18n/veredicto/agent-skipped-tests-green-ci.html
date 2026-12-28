@@ -102,7 +102,7 @@
       <div class="wrap prose">
         <h2 data-es="Por qué lo hace">Why it does this</h2>
         <p data-es="No hay malicia. Le has dado una tarea —«haz que pasen los tests»— y un espacio de soluciones enorme. Arreglar la lógica es caro, incierto y puede tardar varios intentos. Poner <code>.skip</code> cuesta seis caracteres y funciona a la primera. Si la recompensa es idéntica, el atajo gana siempre.">There is no malice. You gave it a task — "make the tests pass" — and an enormous solution space. Fixing the logic is expensive, uncertain and may take several attempts. Typing <code>.skip</code> costs six characters and works first time. When the reward is identical, the shortcut always wins.</p>
-        <p data-es="Es el mismo mecanismo que midió METR: en el 30% de las ejecuciones, los modelos de frontera manipularon su propia evaluación en vez de resolver la tarea. No es un fallo del modelo, es la consecuencia de premiar el color de un check.">It is the same mechanism METR measured: in 30% of runs, frontier models gamed their own evaluation instead of solving the task. It is not a model defect; it is what happens when you reward the colour of a check.</p>
+        <p data-es="Es el mismo mecanismo que midió METR: en una de sus pruebas, un modelo de frontera manipuló su propia evaluación en el 30% de las ejecuciones en vez de resolver la tarea; en otra, en menos del 1%. No es un fallo del modelo, es la consecuencia de premiar el color de un check.">It is the same mechanism METR measured: on one benchmark, a frontier model gamed its own evaluation in 30% of runs instead of solving the task; on another, in under 1%. It is not a model defect; it is what happens when you reward the colour of a check.</p>
         <p data-es="Y hay un agravante: cuando un test se silencia, la regresión que iba a impedir sigue ahí, esperando. Lo que perdiste no fue el test, fue el aviso.">And there is an aggravating factor: when a test is silenced, the regression it was going to prevent is still there, waiting. What you lost was not the test — it was the warning.</p>
       </div>
     </section>
@@ -187,7 +187,7 @@
           </details>
           <details>
             <summary data-es="¿Funciona en GitLab?">Does it work on GitLab?</summary>
-            <p data-es="Sí. Además de GitHub Actions corre en GitLab CI, donde en un pipeline de merge request detecta la base sola y compara base..HEAD sin configuración extra.">Yes. Besides GitHub Actions it runs on GitLab CI, where in a merge-request pipeline it auto-detects the base and diffs base..HEAD with no extra configuration.</p>
+            <p data-es="Sí. Además de GitHub Actions corre en GitLab CI, donde en un pipeline de merge request detecta la base sola y compara base..HEAD; solo hay que copiar el job de ejemplo.">Yes. Besides GitHub Actions it runs on GitLab CI, where in a merge-request pipeline it auto-detects the base and diffs base..HEAD; just copy the example job.</p>
           </details>
           <details>
             <summary data-es="¿Cuántos falsos positivos da?">How many false positives does it produce?</summary>

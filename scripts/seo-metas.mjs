@@ -56,7 +56,7 @@ const META = {
   },
   'veredicto/index.html': {
     t: 'Veredicto · El check de CI que pilla tests amañados | Fervon',
-    d: 'El check de CI que detecta tests de agentes que no prueban nada: over-mocking, asserts vacuos y .skip. Determinista, en el PR y sin API key.',
+    d: 'Pilla los tests que los agentes de IA amañan: en el propio agente, en cada commit y en el pull request. 20 reglas deterministas, sin API key.',
   },
   'veredicto/report.html': {
     t: 'AI wrote tests for 20 buggy modules. None caught the bug',

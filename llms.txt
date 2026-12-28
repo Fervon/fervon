@@ -44,7 +44,7 @@ No hay oficina fuera de Málaga.
 ## Productos de pago
 
 - [Trace](https://fervon.dev/trace/): memoria personal local-first y multiplataforma. Encuentra cualquier cosa que viste, leíste o hiciste sin grabar la pantalla, sin nube y sin suscripción. Alternativa independiente a Rewind AI, Limitless y Microsoft Recall. Pago único de $39. Windows, macOS y Linux.
-- [Veredicto](https://fervon.dev/veredicto/): check de CI que detecta tests escritos por agentes de IA que no prueban nada — over-mocking, asserts tautológicos y mocks de justo aquello que se debía testear. GitHub Action, 11 reglas, nada sale del runner. $19 por repositorio y mes, recurrente.
+- [Veredicto](https://fervon.dev/veredicto/): detecta tests escritos por agentes de IA que no prueban nada — over-mocking, asserts tautológicos y mocks de justo aquello que se debía testear. Actúa dentro del agente (Claude Code, Codex), en cada commit y en CI (GitHub Actions, GitLab CI). 20 reglas deterministas, sin LLM ni API key. $19 por repositorio y mes, recurrente.
 
 ## Herramientas open source (gratis)
 

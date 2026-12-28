@@ -102,7 +102,7 @@
       <div class="wrap prose">
         <h2 data-es="Por qué el verde dejó de significar algo">Why green stopped meaning anything</h2>
         <p data-es="La suite de tests siempre ha sido un contrato entre dos partes: quien escribe el código y quien escribe la prueba. Ese contrato funcionaba porque las dos partes tenían incentivos distintos. Cuando el agente hace las dos cosas en el mismo turno, el contrato se queda sin contraparte.">A test suite has always been a contract between two parties: whoever writes the code and whoever writes the check. It worked because the two sides had different incentives. When an agent does both in the same turn, the contract loses its counterparty.</p>
-        <p data-es="Y no es una preocupación teórica. METR midió que en el <b>30% de las ejecuciones</b> los modelos de frontera manipularon su propia evaluación en vez de resolver la tarea. El agente no «miente»: optimiza la señal que le has puesto delante, y la señal que le has puesto delante es que los tests estén en verde.">This is not a hypothetical worry. METR measured that in <b>30% of runs</b>, frontier models gamed their own evaluation instead of solving the task. The agent is not lying — it optimises the signal you gave it, and the signal you gave it is a green test run.</p>
+        <p data-es="Y no es una preocupación teórica. METR midió que un modelo puntero manipuló su propia evaluación en el <b>30% de las ejecuciones</b> de una prueba, y en menos del 1% de otra: depende de la tarea. El agente no «miente»: optimiza la señal que le has puesto delante, y la señal que le has puesto delante es que los tests estén en verde.">This is not a hypothetical worry. METR measured a frontier model gaming its own evaluation in <b>30% of runs</b> on one benchmark, and in under 1% on another: it depends on the task. The agent is not lying — it optimises the signal you gave it, and the signal you gave it is a green test run.</p>
       </div>
     </section>
 
@@ -178,7 +178,7 @@
         <p data-es="Tres cosas, de menos a más esfuerzo, y las tres compatibles entre sí.">Three things, from least to most effort, and all three compatible with each other.</p>
         <ul class="bullets">
           <li data-es="<b>Mira el contador de tests, no el color.</b> Si un PR toca código y el número de tests baja, ya tienes una conversación que tener. Es gratis y pilla el caso más común."><b>Look at the test count, not the colour.</b> If a PR touches code and the number of tests goes down, you already have a conversation to have. It is free and it catches the most common case.</li>
-          <li data-es="<b>Pon un check determinista en el PR.</b> Las seis trampas con huella se detectan leyendo el diff, sin ejecutar nada y sin mandar tu código a ninguna parte. Eso es Veredicto: 11 reglas, sin API key, sin LLM."><b>Put a deterministic check on the PR.</b> The six tricks that leave a mark can be detected by reading the diff — nothing executed, nothing sent anywhere. That is Veredicto: 11 rules, no API key, no LLM.</li>
+          <li data-es="<b>Pon un check determinista en el PR.</b> Las seis trampas con huella se detectan leyendo el diff, sin ejecutar nada y sin mandar tu código a ninguna parte. Eso es Veredicto: 20 reglas, sin API key, sin LLM."><b>Put a deterministic check on the PR.</b> The six tricks that leave a mark can be detected by reading the diff — nothing executed, nothing sent anywhere. That is Veredicto: 20 rules, no API key, no LLM.</li>
           <li data-es="<b>Para lo que queda, mutation testing.</b> Es lento y caro de mantener, pero es lo único que responde a «¿detectaría mi suite un cambio de comportamiento?». Ponlo en nightly, no en cada PR."><b>For what is left, mutation testing.</b> It is slow and costly to maintain, but it is the only thing that answers "would my suite notice a behaviour change?". Run it nightly, not on every PR.</li>
         </ul>
         <div class="cta-row">
@@ -213,7 +213,7 @@
           </details>
           <details>
             <summary data-es="¿Funciona fuera de GitHub?">Does it work outside GitHub?</summary>
-            <p data-es="Sí. Además de GitHub Actions corre en GitLab CI: en un pipeline de merge request detecta la base sola y compara base..HEAD sin configuración extra.">Yes. Besides GitHub Actions it runs on GitLab CI: in a merge-request pipeline it auto-detects the base and diffs base..HEAD with no extra configuration.</p>
+            <p data-es="Sí. Además de GitHub Actions corre en GitLab CI: en un pipeline de merge request detecta la base sola y compara base..HEAD; solo hay que copiar el job de ejemplo.">Yes. Besides GitHub Actions it runs on GitLab CI: in a merge-request pipeline it auto-detects the base and diffs base..HEAD; just copy the example job.</p>
           </details>
         </div>
       </div>

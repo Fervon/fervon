@@ -12,7 +12,7 @@
 
    Se rasteriza el SVG que ya existe en vez de rediseñar nada, así la tarjeta es
    exactamente la pieza aprobada. Del mismo SVG salen dos versiones, ES y EN,
-   sustituyendo sólo las tres cadenas de texto.
+   sustituyendo sólo las cadenas de texto.
 
    El JPEG se hace con System.Drawing de PowerShell porque en esta máquina no
    hay sharp ni ImageMagick; resvg sólo sabe escribir PNG.
@@ -29,11 +29,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FUENTE = path.join(ROOT, 'veredicto/og.svg');
 const CALIDAD = 86;
 
-/* Las tres cadenas traducibles del SVG. El resto (marca, dominio, arte) es igual
+/* Las cadenas traducibles del SVG. El resto (marca, dominio, arte) es igual
    en los dos idiomas. */
 const EN = [
-  ['Detecta tests tramposos en PRs de agentes.', 'Catches gamed tests in agent PRs.'],
-  ['10 detectores · over-mocking · tests vacíos', '10 detectors · over-mocking · vacuous tests'],
+  ['Pilla tests amañados por agentes.', 'Catches tests gamed by agents.'],
+  ['20 reglas · en el agente, en git y en CI', '20 rules · in the agent, in git and in CI'],
+  ['Sin API key', 'No API key'],
 ];
 
 const svgEs = fs.readFileSync(FUENTE, 'utf8');

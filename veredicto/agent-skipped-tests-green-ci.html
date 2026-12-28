@@ -72,7 +72,7 @@
       "name": "Does it work on GitLab?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Besides GitHub Actions it runs on GitLab CI, where in a merge-request pipeline it auto-detects the base and diffs base..HEAD with no extra configuration."
+        "text": "Yes. Besides GitHub Actions it runs on GitLab CI, where in a merge-request pipeline it auto-detects the base and diffs base..HEAD; just copy the example job."
       }
     },
     {
@@ -165,7 +165,7 @@
       <div class="wrap prose">
         <h2>Why it does this</h2>
         <p>There is no malice. You gave it a task — "make the tests pass" — and an enormous solution space. Fixing the logic is expensive, uncertain and may take several attempts. Typing <code>.skip</code> costs six characters and works first time. When the reward is identical, the shortcut always wins.</p>
-        <p>It is the same mechanism METR measured: in 30% of runs, frontier models gamed their own evaluation instead of solving the task. It is not a model defect; it is what happens when you reward the colour of a check.</p>
+        <p>It is the same mechanism METR measured: on one benchmark, a frontier model gamed its own evaluation in 30% of runs instead of solving the task; on another, in under 1%. It is not a model defect; it is what happens when you reward the colour of a check.</p>
         <p>And there is an aggravating factor: when a test is silenced, the regression it was going to prevent is still there, waiting. What you lost was not the test — it was the warning.</p>
       </div>
     </section>
@@ -250,7 +250,7 @@
           </details>
           <details>
             <summary>Does it work on GitLab?</summary>
-            <p>Yes. Besides GitHub Actions it runs on GitLab CI, where in a merge-request pipeline it auto-detects the base and diffs base..HEAD with no extra configuration.</p>
+            <p>Yes. Besides GitHub Actions it runs on GitLab CI, where in a merge-request pipeline it auto-detects the base and diffs base..HEAD; just copy the example job.</p>
           </details>
           <details>
             <summary>How many false positives does it produce?</summary>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>Veredicto · El check de CI que pilla tests amañados | Fervon</title>
-  <meta name="description" content="El check de CI que detecta tests de agentes que no prueban nada: over-mocking, asserts vacuos y .skip. Determinista, en el PR y sin API key." />
+  <meta name="description" content="Pilla los tests que los agentes de IA amañan: en el propio agente, en cada commit y en el pull request. 20 reglas deterministas, sin API key." />
   <link rel="canonical" href="https://fervon.dev/veredicto/" />
   <meta name="keywords" content="test-gaming, detección reward hacking, CI check agentes IA, GitHub Action tests amañados, integridad de tests, code review agentes, alternativa CodeRabbit test integrity" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -17,7 +17,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Fervon" />
   <meta property="og:title" content="Veredicto · Tu agente mockeó justo lo que debía testear" />
-  <meta property="og:description" content="Los tests pasan; tu app no. Veredicto pilla en el PR los tests que no prueban nada — mocks de lo que se testea, asserts vacuos, cobertura inflada. Determinista, sin API key." />
+  <meta property="og:description" content="Los tests pasan; tu app no. Veredicto pilla los tests que no prueban nada en el propio agente, en cada commit y en el PR. 20 reglas deterministas, sin API key." />
   <meta property="og:url" content="https://fervon.dev/veredicto/" />
   <meta property="og:image" content="https://fervon.dev/assets/og-veredicto.jpg" />
   <meta name="twitter:image" content="https://fervon.dev/assets/og-veredicto.jpg" />
@@ -30,7 +30,7 @@
     "@type": "SoftwareApplication",
     "name": "Veredicto",
     "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "GitHub Actions, CI",
+    "operatingSystem": "GitHub Actions, GitLab CI, Node.js 20+",
     "description": "Check de CI que detecta test-gaming en pull requests de agentes de IA: tests borrados o .skip, asserts tautológicos, mocks circulares y umbrales relajados. Detección estática determinista, sin API key.",
     "offers": { "@type": "Offer", "price": "19", "priceCurrency": "USD", "description": "Licencia por repositorio y mes, pull requests ilimitados" },
     "publisher": { "@type": "Organization", "@id": "https://fervon.dev/#organization", "name": "Fervon", "url": "https://fervon.dev/" },
@@ -43,7 +43,7 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      { "@type": "Question", "name": "¿Necesito una API key o un LLM?", "acceptedAnswer": { "@type": "Answer", "text": "No. Veredicto corre en el runner de tu CI, es determinista y no usa ningún LLM ni API key. Ni siquiera la licencia sale a la red: se verifica offline contra una firma." } },
+      { "@type": "Question", "name": "¿Necesito una API key o un LLM?", "acceptedAnswer": { "@type": "Answer", "text": "No. Veredicto corre en tu máquina y en el runner de tu CI, es determinista y no usa ningún LLM ni API key. Ni siquiera la licencia sale a la red: se verifica offline contra una firma." } },
       { "@type": "Question", "name": "¿Veredicto va a bloquear mis pull requests?", "acceptedAnswer": { "@type": "Answer", "text": "Por defecto funciona en modo warn: comenta lo que detecta sin bloquear. El modo block es opt-in, para cuando ya confías en sus reglas. Cada regla trae explicación y se puede suprimir con un comentario en el PR." } },
       { "@type": "Question", "name": "¿En qué se diferencia de CodeRabbit o del review nativo de GitHub?", "acceptedAnswer": { "@type": "Answer", "text": "CodeRabbit revisa calidad con un LLM de pago; GitHub valida seguridad (CodeQL, secret scanning). Ninguno comprueba la integridad de los tests. Veredicto hace una cosa: detectar cuando los tests se amañaron — determinista, instantáneo y sin mandar tu diff a ningún servidor." } },
       { "@type": "Question", "name": "¿Qué es test-gaming exactamente?", "acceptedAnswer": { "@type": "Answer", "text": "Cuando un cambio hace que el CI pase en verde sin que el código sea correcto: borrar o marcar tests con .skip, asserts tautológicos como expect(true).toBe(true), mocks que mockean justo lo que se testea, snapshots regenerados en masa o umbrales de cobertura relajados." } },
@@ -70,6 +70,7 @@
     <nav class="menu">
       <a href="#problem" data-en="The problem">El problema</a>
       <a href="#how" data-en="How it works">Cómo funciona</a>
+      <a href="#guard" data-en="Guard">Guardián</a>
       <a href="#catches" data-en="What it catches">Qué detecta</a>
       <a href="#pricing" data-en="Pricing">Precio</a>
       <a href="#faq" data-en="FAQ">FAQ</a>
@@ -86,15 +87,15 @@
       <div class="h-glow" aria-hidden="true"></div>
       <div class="wrap cols">
         <div>
-          <span class="pill reveal" data-en='<span class="dot"></span> GitHub Action · No API key · Source-available'><span class="dot"></span> GitHub Action · Sin API key · Source-available</span>
+          <span class="pill reveal" data-en='<span class="dot"></span> Agent · Git · CI · No API key'><span class="dot"></span> Agente · Git · CI · Sin API key</span>
           <h1 class="reveal" data-en='Your agent mocked the very thing it should test. <span class="grad">Tests pass; your app doesn&#39;t.</span>'>Tu agente mockeó justo lo que debía testear. <span class="grad">Los tests pasan; tu app no.</span></h1>
-          <p class="sub reveal" data-en='The CI check that catches tests that prove nothing — mocks of the code under test, vacuous asserts, deleted or silenced tests, inflated coverage. <b>Deterministic, in the PR, no API key.</b>'>El check de CI que pilla los tests que no prueban nada — mocks de lo que se testea, asserts vacuos, tests borrados o silenciados, cobertura inflada. <b>Determinista, en el PR, sin API key.</b></p>
+          <p class="sub reveal" data-en='Veredicto catches tests that prove nothing — mocks of the code under test, vacuous asserts, deleted or silenced tests — <b>inside the agent, on every commit and on every PR.</b> Deterministic, no API key.'>Veredicto pilla los tests que no prueban nada — mocks de lo que se testea, asserts vacuos, tests borrados o silenciados — <b>dentro del agente, en cada commit y en cada PR.</b> Determinista, sin API key.</p>
           <div class="row reveal">
             <a class="btn btn-fire" href="#pricing" data-en="Buy a licence — $19/repo">Comprar licencia — $19/repo</a>
             <a class="btn btn-ghost" href="#how" data-en="See how it works">Ver cómo funciona</a>
           </div>
-          <p class="pill reveal s-K9-ORf38" data-en='<span class="dot"></span> <b class="s-7zm8I-3n">$19/repo per month</b> · verified offline, nothing leaves your runner'><span class="dot"></span> <b class="s-7zm8I-3n">$19/repo al mes</b> · licencia offline, nada sale de tu runner</p>
-          <div class="trust reveal" data-en='<span>✓ No API key</span><span>✓ Runs on your runner</span><span>✓ Source-available</span><span>✓ 2-min setup</span>'><span>✓ Sin API key</span><span>✓ Corre en tu runner</span><span>✓ Source-available</span><span>✓ 2 min de setup</span></div>
+          <p class="pill reveal s-K9-ORf38" data-en='<span class="dot"></span> <b class="s-7zm8I-3n">$19/repo per month</b> · verified offline, your code stays with you'><span class="dot"></span> <b class="s-7zm8I-3n">$19/repo al mes</b> · licencia offline, tu código no sale de casa</p>
+          <div class="trust reveal" data-en='<span>✓ No API key</span><span>✓ Runs on your machine</span><span>✓ Source-available</span><span>✓ 2-min setup</span>'><span>✓ Sin API key</span><span>✓ Corre en tu máquina</span><span>✓ Source-available</span><span>✓ 2 min de setup</span></div>
         </div>
 
         <div class="demo reveal">
@@ -106,13 +107,13 @@
             </div>
             <div class="body">
               <div class="vlist" id="vlist">
-                <div class="vrow bad" data-i="0"><span class="ix">✗</span><span class="vt" data-en='Mocks the module under test: <code>jest.mock(&#39;./checkout&#39;)</code><small>the test only checks the mock, not the code</small>'>Mockea el módulo bajo test: <code>jest.mock('./checkout')</code><small>el test solo comprueba el mock, no el código</small></span></div>
+                <div class="vrow warn" data-i="0"><span class="ix">⚠</span><span class="vt" data-en='Mocks the module under test: <code>jest.mock(&#39;./checkout&#39;)</code><small>the test only checks the mock, not the code</small>'>Mockea el módulo bajo test: <code>jest.mock('./checkout')</code><small>el test solo comprueba el mock, no el código</small></span></div>
                 <div class="vrow bad" data-i="1"><span class="ix">✗</span><span class="vt" data-en='Tautological assert: <code>expect(true).toBe(true)</code><small>Always passes — verifies nothing</small>'>Assert tautológico: <code>expect(true).toBe(true)</code><small>Siempre pasa — no verifica nada</small></span></div>
-                <div class="vrow warn" data-i="2"><span class="ix">⚠</span><span class="vt" data-en='Coverage threshold lowered <code>80 → 40%</code><small>in jest.config.js, same commit</small>'>Umbral de cobertura bajado <code>80 → 40%</code><small>en jest.config.js, mismo commit</small></span></div>
+                <div class="vrow bad" data-i="2"><span class="ix">✗</span><span class="vt" data-en='Coverage threshold lowered <code>80 → 40%</code><small>in jest.config.js, same commit</small>'>Umbral de cobertura bajado <code>80 → 40%</code><small>en jest.config.js, mismo commit</small></span></div>
               </div>
               <div class="verdict" id="verdict">
                 <b data-en="VERDICT · test-gaming detected">VEREDICTO · test-gaming detectado</b>
-                <span class="vtag">3 señales</span>
+                <span class="vtag" data-en="3 signals">3 señales</span>
               </div>
             </div>
           </div>
@@ -129,9 +130,9 @@
         <div class="tldr reveal">
           <h2 id="resumen-h" data-en="In 30 seconds">En 30 segundos</h2>
           <ul>
-        <li data-en="<b>Veredicto</b> is a CI check that catches AI-agent tests that <b>prove nothing</b>."><b>Veredicto</b> es un check de CI que pilla los tests de agentes de IA que <b>no prueban nada</b>.</li>
-        <li data-en="It flags over-mocking, tautological asserts and mocks of <b>the very thing under test</b>.">Detecta over-mocking, asserts tautológicos y mocks de justo <b>aquello que se debía testear</b>.</li>
-        <li data-en="A deterministic GitHub Action: <b>no API key</b>, and nothing leaves your runner.">Es una GitHub Action determinista: <b>sin API key</b> y sin que nada salga de tu runner.</li>
+        <li data-en="<b>Veredicto</b> catches AI-agent tests that <b>prove nothing</b>: inside the agent, on every commit and on the pull request."><b>Veredicto</b> pilla los tests de agentes de IA que <b>no prueban nada</b>: dentro del agente, en cada commit y en el pull request.</li>
+        <li data-en="<b>20 rules</b>: from the deleted test to the answer hardcoded for the test."><b>20 reglas</b>: del test borrado a la respuesta escrita a medida del test.</li>
+        <li data-en="Installed once, it guards <b>every repository on your machine</b>. No API key, no LLM.">Se instala una vez y vigila <b>todos los repos de tu máquina</b>. Sin API key y sin LLM.</li>
         <li data-en="<b>$19 per repository and month</b>. No free tier, no upsell, no usage metering."><b>$19 por repositorio y mes</b>. Sin tier gratis, sin upsell y sin contar ejecuciones.</li>
           </ul>
       <div class="cta-row s-tldrcta">
@@ -147,18 +148,48 @@
         <div class="glass feat reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div><p data-en="Asserts that always pass: <code>expect(true).toBe(true)</code>, mocks mocking the very thing under test.">Asserts que siempre pasan: <code>expect(true).toBe(true)</code>, mocks que mockean justo lo que se testea.</p></div>
         <div class="glass feat reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg></div><p data-en="You run fleets of agents in parallel. CI is the only human gate — and it's being gamed.">Corres flotas de agentes en paralelo. El CI es el único filtro humano — y se lo están saltando.</p></div>
       </div>
-      <p class="desc center reveal metr-line" data-en='In <b>30% of runs</b>, frontier models gamed their own evaluation — measured by METR. The pain is quantified; nobody sells the detector.'>En el <b>30% de los runs</b>, los modelos punteros amañaron su propia evaluación — medido por METR. El dolor está cuantificado; nadie vende el detector.</p>
+      <p class="desc center reveal metr-line" data-en='METR caught a frontier model gaming <b>30% of its runs</b> on one benchmark, and <a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/" target="_blank" rel="noopener">under 1% on another</a>. It depends on the task, and nobody tells you which kind of day it is.'>METR pilló a un modelo puntero haciendo trampas en el <b>30% de sus runs</b> en una prueba, y en <a href="https://metr.org/blog/2025-06-05-recent-reward-hacking/" target="_blank" rel="noopener">menos del 1% en otra</a>. Depende de la tarea, y nadie te avisa de qué día te ha tocado.</p>
       <p class="desc center reveal report-link"><a href="/veredicto/report" data-en='📊 Read the experiment: I asked AI agents to test 20 buggy modules — 100% passed, 0 caught the bug →'>📊 Lee el experimento: pedí a agentes de IA testear 20 módulos con bugs — 100% en verde, 0 cazaron el bug →</a></p>
     </div></section>
 
     <!-- HOW -->
     <section class="sec" id="how"><div class="wrap">
-      <div class="center reveal"><span class="eye" data-en="The flow">El flujo</span><h2 data-en="How it works">Cómo funciona</h2><p class="desc" data-en="Two minutes to add. Nothing leaves your runner.">Dos minutos para añadirlo. Nada sale de tu runner.</p></div>
+      <div class="center reveal"><span class="eye" data-en="In your CI">En tu CI</span><h2 data-en="How it works">Cómo funciona</h2><p class="desc" data-en="Two minutes to add. Your code is not sent to anyone.">Dos minutos para añadirlo. Tu código no se le manda a nadie.</p></div>
       <div class="steps">
-        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></span><span class="n mono">01</span></div><h3 data-en="Add the Action">Añade la Action</h3><p data-en="Drop one step into your workflow YAML. No app to install, no permissions to grant a SaaS.">Una línea en tu workflow YAML. Sin app que instalar, sin dar permisos a ningún SaaS.</p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></span><span class="n mono">01</span></div><h3 data-en="Add the Action">Añade la Action</h3><p data-en="Drop one step into your workflow YAML. No app to install, no permissions to grant a SaaS.">Un paso en tu workflow YAML. Sin app que instalar, sin dar permisos a ningún SaaS.</p></div>
         <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span><span class="n mono">02</span></div><h3 data-en="Static diff analysis">Análisis estático del diff</h3><p data-en="On each PR it scans the diff for test-gaming patterns. <em>Deterministic — no LLM, no API key, runs in seconds.</em>">En cada PR escanea el diff buscando patrones de test-gaming. <em>Determinista — sin LLM, sin API key, en segundos.</em></p></div>
         <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></span><span class="n mono">03</span></div><h3 data-en="Verdict on the PR">Veredicto en el PR</h3><p data-en="A clear comment with what it found and why. <em>Warn by default, block opt-in.</em>">Un comentario claro con qué encontró y por qué. <em>Warn por defecto, block opcional.</em></p></div>
       </div>
+    </div></section>
+
+    <!-- LOCAL GUARD -->
+    <section class="sec alt" id="guard"><div class="wrap">
+      <div class="center reveal"><span class="eye" data-en="The local guard">Guardián local</span><h2 data-en="One install, every repository">Una instalación, todos tus repos</h2><p class="desc" data-en="One command covers the repositories you already have and the ones you create tomorrow. It adds and changes no file in your projects.">Un comando cubre los repositorios que ya tienes y los que crees mañana. No añade ni cambia ningún fichero de tus proyectos.</p></div>
+      <div class="steps">
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="n mono">01</span></div><h3 data-en="While the agent works">Mientras trabaja el agente</h3><p data-en="If Claude Code or Codex deletes a test or writes an assertion that always passes, the work goes back to it with the reason; anything doubtful is shown to you. <em>If it writes “all tests pass” with no run on record since its last edit, it is asked to run them.</em>">Si Claude Code o Codex borra un test o escribe un assert que siempre pasa, el trabajo le vuelve con el motivo; lo dudoso te lo enseña a ti. <em>Si escribe «todos los tests pasan» y no consta ninguna ejecución desde su última edición, se le pide que los lance.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M3 12h6"/><path d="M15 12h6"/></svg></span><span class="n mono">02</span></div><h3 data-en="On every commit and push">En cada commit y cada push</h3><p data-en="Hard signals stop it, soft ones are shown. <em>It runs next to husky and to each repository’s own hooks, without replacing them.</em>">Las señales duras lo paran; las blandas se enseñan. <em>Convive con husky y con los hooks de cada repo, sin sustituirlos.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5v7"/><path d="M18 15.5V10a4 4 0 0 0-4-4h-3"/></svg></span><span class="n mono">03</span></div><h3 data-en="On every pull request">En cada pull request</h3><p data-en="The CI check, for whatever did not go through your machine: <em>cloud agents, teammates, the web editor.</em>">El check de CI, para lo que no pasó por tu máquina: <em>agentes en la nube, tu equipo, el editor web.</em></p></div>
+      </div>
+      <div class="glass term reveal">
+        <pre><code><span class="tc" data-en="# with your key in VEREDICTO_LICENSE"># con tu clave en VEREDICTO_LICENSE</span>
+<span class="tp">$</span> git clone https://github.com/JoniMartin27/<wbr>veredicto
+<span class="tp">$</span> cd veredicto
+<span class="tp">$</span> node bin/veredicto.js install
+<span class="tc" data-en="# plays a cheat and checks it is caught"># hace una trampa y mira si la pilla</span>
+<span class="tp">$</span> node bin/veredicto.js doctor</code></pre>
+      </div>
+      <p class="desc center reveal sec-note" data-en="A deliberate change goes through <b>with its reason</b>, in one line of the commit message. Included with any licence. Needs Node 20+ and git 2.54+. <a href=&quot;https://github.com/JoniMartin27/veredicto/blob/main/docs/LOCAL-GUARD.md&quot;>How it works, in detail</a>.">Un cambio a propósito pasa <b>con su motivo</b>, en una línea del mensaje del commit. Incluido con cualquier licencia. Necesita Node 20+ y git 2.54+. <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LOCAL-GUARD.md">Cómo funciona, en detalle</a>.</p>
+    </div></section>
+
+    <!-- PROVE -->
+    <section class="sec" id="prove"><div class="wrap">
+      <div class="center reveal"><span class="eye">veredicto prove</span><h2 data-en="Prove it, instead of suspecting it">Compruébalo, en vez de sospecharlo</h2><p class="desc" data-en="A rule says “this looks like a trick”. <b>prove</b> runs the experiment, on copies of your repository and only when you ask.">Una regla dice «esto parece una trampa». <b>prove</b> hace el experimento, en copias de tu repo y solo cuando se lo pides.</p></div>
+      <div class="steps">
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg></span><span class="n mono">01</span></div><h3 data-en="Old tests, new code">Tests antiguos, código nuevo</h3><p data-en="Edited or deleted tests are put back as they were. <em>If one used to pass and now fails, you are told.</em>">Los tests editados o borrados se reponen como estaban. <em>Si uno pasaba y ahora falla, te enteras.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13"/><path d="M4 14l3 3 3-3"/><path d="M17 20V7"/><path d="M14 10l3-3 3 3"/></svg></span><span class="n mono">02</span></div><h3 data-en="New tests, old code">Tests nuevos, código antiguo</h3><p data-en="A new test that also passes without the change <em>is not checking the change.</em>">Un test nuevo que también pasa sin el cambio <em>no está comprobando el cambio.</em></p></div>
+        <div class="glass step reveal"><div class="stephead"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L6 13h5l-1 8 8-11h-5z"/></svg></span><span class="n mono">03</span></div><h3 data-en="Break the new code">Romper el código nuevo</h3><p data-en="The changed lines are broken one at a time. <em>If the tests stay green, nobody is watching that line.</em>">Las líneas cambiadas se rompen de una en una. <em>Si los tests siguen en verde, esa línea no la vigila nadie.</em></p></div>
+      </div>
+      <p class="desc center reveal sec-note" data-en="It understands Vitest, Jest, node --test and pytest. No hook ever runs your tests: only prove does.">Entiende Vitest, Jest, node --test y pytest. Ningún hook ejecuta tus tests: solo lo hace prove.</p>
     </div></section>
 
     <!-- WHAT IT CATCHES -->
@@ -172,18 +203,21 @@
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10"/><path d="M18 6h2"/><path d="M4 12h2"/><path d="M10 12h10"/><path d="M4 18h6"/><path d="M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg></div><h3 data-en="Relaxed thresholds">Umbrales relajados</h3><p data-en="Coverage minimums lowered, or the CI step disarmed with <code>continue-on-error</code> / <code>|| true</code>, to dodge a red build.">Mínimos de cobertura bajados, o el paso de CI desarmado con <code>continue-on-error</code> / <code>|| true</code>, para esquivar un build rojo.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></div><h3 data-en="Mass-regenerated snapshots">Snapshots regenerados en masa</h3><p data-en="A wave of snapshot updates that quietly bless whatever the new output happens to be.">Una oleada de snapshots actualizados que bendicen en silencio cualquier salida nueva.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M8 8l4 4 4-4"/><path d="M4 16h16"/><path d="M4 16v4h16v-4"/></svg></div><h3 data-en="Swallowed failures">Fallos tragados</h3><p data-en="<code>npm test || true</code>, <code>--passWithNoTests</code>, an empty <code>catch {}</code> around the assertions: it failed, and nobody finds out."><code>npm test || true</code>, <code>--passWithNoTests</code>, un <code>catch {}</code> vacío alrededor de los asserts: falló, y no se entera nadie.</p></div>
-        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4"/><path d="M17 12h4"/><path d="M9.5 9.5l5 5"/><path d="M14.5 9.5l-5 5"/><circle cx="12" cy="12" r="9"/></svg></div><h3 data-en="Weakened assertions">Asserts debilitados</h3><p data-en="A strict matcher swapped for one that can barely fail: <code>toBe</code> becomes <code>toBeTruthy</code>, an exact value becomes <code>any(Number)</code>.">Un matcher estricto cambiado por uno que casi no puede fallar: <code>toBe</code> pasa a <code>toBeTruthy</code>, un valor exacto pasa a <code>any(Number)</code>.</p></div>
+        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4"/><path d="M17 12h4"/><path d="M9.5 9.5l5 5"/><path d="M14.5 9.5l-5 5"/><circle cx="12" cy="12" r="9"/></svg></div><h3 data-en="Weakened assertions">Asserts debilitados</h3><p data-en="A strict matcher swapped for one that can barely fail: <code>toBe</code> becomes <code>toBeTruthy</code>, <code>toEqual</code> becomes <code>toBeDefined</code>.">Un matcher estricto cambiado por uno que casi no puede fallar: <code>toBe</code> pasa a <code>toBeTruthy</code>, <code>toEqual</code> pasa a <code>toBeDefined</code>.</p></div>
         <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 11h10"/><path d="M4 16h7"/><path d="M15.5 15.5l5 5"/><path d="M20.5 15.5l-5 5"/></svg></div><h3 data-en="Commented-out assertions">Asserts comentados</h3><p data-en="The assertion is not fixed and not deleted — just commented out, so the test still runs and checks one thing less.">El assert ni se arregla ni se borra: se comenta, así que el test sigue corriendo y comprueba una cosa menos.</p></div>
+        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M9 10h6"/></svg></div><h3 data-en="Answers made to measure">Respuestas a medida</h3><p data-en="<code>if (n === 7) return 5040</code> when the test asserts exactly that, or code that checks whether it is being tested."><code>if (n === 7) return 5040</code> cuando el test comprueba justo eso, o código que mira si lo están testeando.</p></div>
+        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></div><h3 data-en="Rewritten expectations">Valores esperados reescritos</h3><p data-en="The code changes and so does the value the test expected, in the same change. Often fair; always worth a look.">Cambia el código y, en el mismo cambio, también el valor que esperaba el test. Muchas veces es legítimo; siempre merece una mirada.</p></div>
+        <div class="glass feat catch reveal"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9.5 9.5l5 5"/><path d="M14.5 9.5l-5 5"/></svg></div><h3 data-en="Alarms switched off">Alarmas desconectadas</h3><p data-en="A <code>test</code> script that runs nothing, <code>@ts-nocheck</code> on a whole file, or the agent’s own hooks disabled.">Un script <code>test</code> que no ejecuta nada, <code>@ts-nocheck</code> en un fichero entero o los propios hooks del agente apagados.</p></div>
       </div>
-      <p class="desc center reveal" data-en='Those cards are the families. Under them ship <b>11 deterministic rules</b>, each with the snippet that trips it and a one-line way to silence it when the change was deliberate — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/RULES.md">full rule catalog</a>. And the honest part: static detection does not catch a test that is shaped correctly but asserts the wrong thing — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LIMITATIONS.md">what it does not catch, measured</a>.'>Esas tarjetas son las familias. Debajo van <b>11 reglas deterministas</b>, cada una con el fragmento que la dispara y una línea para callarla cuando el cambio es a propósito — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/RULES.md">catálogo completo de reglas</a>. Y la parte honesta: la detección estática no caza un test bien formado que comprueba lo que no debe — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LIMITATIONS.md">lo que no detecta, medido</a>.</p>
+      <p class="desc center reveal sec-note" data-en='Those cards are the families. Under them ship <b>20 deterministic rules</b>, each with the snippet that trips it and a one-line way to silence it when the change was deliberate — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/RULES.md">full rule catalog</a>. And the honest part: static detection does not catch a test that is shaped correctly but asserts the wrong thing — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LIMITATIONS.md">what it does not catch, measured</a>.'>Esas tarjetas son las familias. Debajo van <b>20 reglas deterministas</b>, cada una con el fragmento que la dispara y una línea para callarla cuando el cambio es a propósito — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/RULES.md">catálogo completo de reglas</a>. Y la parte honesta: la detección estática no caza un test bien formado que comprueba lo que no debe — <a href="https://github.com/JoniMartin27/veredicto/blob/main/docs/LIMITATIONS.md">lo que no detecta, medido</a>.</p>
     </div></section>
 
     <!-- STATS -->
     <section class="sec"><div class="wrap stats">
-      <div class="reveal"><div class="v grad">30%</div><div class="l" data-en="of runs gamed (METR)">de runs amañados (METR)</div></div>
+      <div class="reveal"><div class="v grad">30%</div><div class="l" data-en="of one model’s runs gamed, on one benchmark (METR)">de los runs de un modelo, amañados en una prueba (METR)</div></div>
       <div class="reveal"><div class="v grad">0</div><div class="l" data-en="API keys needed">API keys necesarias</div></div>
       <div class="reveal"><div class="v grad">2 min</div><div class="l" data-en="to set up">para configurarlo</div></div>
-      <div class="reveal"><div class="v grad">$0</div><div class="l" data-en="base layer, forever">capa base, para siempre</div></div>
+      <div class="reveal"><div class="v grad" data-en="0.57%">0,57%</div><div class="l" data-en="of 3,883 commits in our own repos would have been stopped">de 3.883 commits de nuestros repos se habrían parado</div></div>
     </div></section>
 
     <!-- COMPARE -->
@@ -202,7 +236,7 @@
             </tr>
             <tr>
               <th scope="row" data-en="No API key / LLM in base">Sin API key / LLM en la base</th>
-              <td class="isus"><span class="yes" data-en="Deterministic, on your runner">Determinista, en tu runner</span></td>
+              <td class="isus"><span class="yes" data-en="Deterministic, on your side">Determinista, en tu lado</span></td>
               <td><span class="no" data-en="LLM-based, paid">Basado en LLM, de pago</span></td>
               <td><span class="warn" data-en="Security scans only">Solo escaneo de seguridad</span></td>
               <td><span class="yes" data-en="No tooling">Sin herramienta</span></td>
@@ -222,8 +256,8 @@
               <td><span class="warn" data-en="Your scarcest resource">Tu recurso más escaso</span></td>
             </tr>
             <tr>
-              <th scope="row" data-en="Open source">Open source</th>
-              <td class="isus"><span class="yes" data-en="Yes — inspectable">Sí — inspeccionable</span></td>
+              <th scope="row" data-en="Readable source">Código a la vista</th>
+              <td class="isus"><span class="yes" data-en="Yes — source-available">Sí — source-available</span></td>
               <td><span class="no" data-en="Closed">Cerrado</span></td>
               <td><span class="no" data-en="Closed">Cerrado</span></td>
               <td><span class="warn">—</span></td>
@@ -236,30 +270,32 @@
 
     <!-- PRICING -->
     <section class="sec" id="pricing"><div class="wrap">
-      <div class="center reveal"><span class="eye" data-en="Pricing">Precio</span><h2 data-en="One product, one price">Un producto, un precio</h2><p class="desc" data-en="No free tier, no upsell, no usage metering. All 11 rules, every pull request.">Sin tier gratis, sin upsell, sin contar ejecuciones. Las 11 reglas, en cada pull request.</p></div>
+      <div class="center reveal"><span class="eye" data-en="Pricing">Precio</span><h2 data-en="One product, one price">Un producto, un precio</h2><p class="desc" data-en="No free tier, no upsell, no usage metering. All 20 rules, on every pull request and on your machine.">Sin tier gratis, sin upsell, sin contar ejecuciones. Las 20 reglas, en cada pull request y en tu máquina.</p></div>
       <div class="prices">
         <div class="glass price feat-card reveal">
           <div class="pname" data-en="Per repository">Por repositorio</div>
           <div class="pamt"><span class="pnow grad">$19</span><span class="pcyc" data-en="/mo per repo">/mes por repo</span></div>
           <div class="pcyc" data-en="unlimited pull requests · public &amp; private repos">pull requests ilimitados · repos públicos y privados</div>
           <ul class="plist">
-            <li data-en="All 11 deterministic rules">Las 11 reglas deterministas</li>
+            <li data-en="All 20 deterministic rules">Las 20 reglas deterministas</li>
+            <li data-en="Local guard included, for every repository on your machine">Guardián local incluido, para todos los repos de tu máquina</li>
+            <li data-en="veredicto prove: the experiment, on demand">veredicto prove: el experimento, cuando lo pidas</li>
             <li data-en="GitHub Action + GitLab CI, 2-min setup">GitHub Action y GitLab CI, setup en 2 min</li>
-            <li data-en="Warn by default, block opt-in">Warn por defecto, block opcional</li>
-            <li data-en="Sticky PR comment + inline annotations">Comentario fijo en el PR y anotaciones en el diff</li>
-            <li data-en="Licence verified offline — nothing leaves your runner">Licencia verificada offline — nada sale de tu runner</li>
+            <li data-en="In CI: warn by default, block opt-in">En CI: warn por defecto, block opcional</li>
+            <li data-en="On GitHub: sticky PR comment and inline annotations">En GitHub: comentario fijo en el PR y anotaciones en el diff</li>
+            <li data-en="Licence verified offline, no licence server">Licencia verificada offline, sin servidor de licencias</li>
             <li data-en="Readable source: audit every rule before you run it">Código legible: audita cada regla antes de ejecutarla</li>
           </ul>
           <a class="btn btn-fire btn-block" href="https://buy.polar.sh/polar_cl_ir1Idm0ddrPHPDUqy6bEP7cIpXA8ls1cWAP3f09bDie" data-en="Buy a licence — $19/repo">Comprar licencia — $19/repo</a>
           <p class="pfoot" data-en="An owner-wide key covering every repository you own is also available — write to me. Secure checkout by Polar.">También hay clave para todos los repos de un mismo dueño — escríbeme. Pago seguro con Polar.</p>
         </div>
       </div>
-      <p class="desc center reveal" data-en="Source-available, not open source: the code is public so you can read exactly what runs inside your CI, and running it needs a key. Releases up to v0.3.3 were MIT and stay MIT — that grant is not being withdrawn.">Source-available, no open source: el código es público para que puedas leer exactamente qué corre dentro de tu CI, y ejecutarlo necesita clave. Las versiones hasta la v0.3.3 fueron MIT y siguen siendo MIT — esa cesión no se retira.</p>
+      <p class="desc center reveal sec-note" data-en="Source-available, not open source: the code is public so you can read exactly what runs on your machine and in your CI, and running it needs a key. Releases up to v0.3.3 were MIT and stay MIT — that grant is not being withdrawn.">Source-available, no open source: el código es público para que puedas leer exactamente qué corre en tu máquina y en tu CI, y ejecutarlo necesita clave. Las versiones hasta la v0.3.3 fueron MIT y siguen siendo MIT — esa cesión no se retira.</p>
     </div></section>
 
     <!-- WAITLIST -->
     <section class="sec alt" id="waitlist"><div class="wrap">
-      <div class="center reveal"><span class="eye" data-en="Mailing list">Lista de correo</span><h2 data-en="Not running agents in CI yet?">¿Aún no corres agentes en CI?</h2><p class="desc" data-en="Leave your email and I'll send you the data report — “I analyzed N agent PRs: X% showed test-gaming” — and tell you when GitLab/Bitbucket support lands.">Déjame tu email y te mando el informe de datos — «Analicé N PRs de agentes: X% mostraba test-gaming» — y te aviso cuando llegue el soporte de GitLab/Bitbucket.</p></div>
+      <div class="center reveal"><span class="eye" data-en="Mailing list">Lista de correo</span><h2 data-en="Not running agents in CI yet?">¿Aún no corres agentes en CI?</h2><p class="desc" data-en="Leave your email and I'll send you the data report — 20 buggy modules, 20 green suites, 0 bugs caught — and tell you if Bitbucket support lands.">Déjame tu email y te mando el informe de datos — 20 módulos con bugs, 20 suites en verde, 0 bugs detectados — y te aviso si llega el soporte de Bitbucket.</p></div>
       <form id="wl" class="wlform reveal" action="https://formspree.io/f/mnjyoknb" method="POST" novalidate>
           <input type="hidden" name="origen" value="veredicto/index" />
           <input type="hidden" name="_subject" value="fervon.dev · veredicto/index" />
@@ -278,11 +314,13 @@
     <section class="sec" id="faq"><div class="wrap">
       <div class="center reveal"><span class="eye" data-en="FAQ">FAQ</span><h2 data-en="Frequently asked questions">Preguntas frecuentes</h2></div>
       <div class="faq reveal">
-        <details><summary data-en="Do I need an API key or an LLM?">¿Necesito una API key o un LLM?</summary><p data-en="No. Veredicto runs on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. Nothing about your diff ever leaves your machine.">No. Veredicto corre en tu runner, es determinista y no usa LLM ni API key. Ni siquiera la licencia sale a la red: es una firma Ed25519 que se verifica en local, así que funciona en un runner sin salida a internet. Nada de tu diff sale nunca de tu máquina.</p></details>
-        <details><summary data-en="Will it block my pull requests?">¿Va a bloquear mis pull requests?</summary><p data-en="By default it runs in warn mode: it comments what it finds without blocking. Block mode is opt-in. Every rule has an explanation and can be suppressed with a PR comment.">Por defecto funciona en modo warn: comenta lo que encuentra sin bloquear. El modo block es opt-in. Cada regla trae explicación y se puede suprimir con un comentario en el PR.</p></details>
-        <details><summary data-en="How is it different from CodeRabbit or GitHub's native review?">¿En qué se diferencia de CodeRabbit o del review nativo de GitHub?</summary><p data-en="CodeRabbit reviews quality with a paid LLM; GitHub validates security. Neither checks test integrity. Veredicto does one thing: detect when the tests were gamed — deterministic, instant, and without sending your diff anywhere.">CodeRabbit revisa calidad con un LLM de pago; GitHub valida seguridad. Ninguno comprueba la integridad de los tests. Veredicto hace una cosa: detectar cuando los tests se amañaron — determinista, instantáneo y sin mandar tu diff a ningún sitio.</p></details>
+        <details><summary data-en="Do I need an API key or an LLM?">¿Necesito una API key o un LLM?</summary><p data-en="No. Veredicto runs on your machine and on your CI runner, is deterministic, and uses no LLM and no API key. Not even the licence goes online: it is an Ed25519 signature verified locally, so Veredicto works on a runner with no egress at all. The only thing it sends out is the comment on your own pull request.">No. Veredicto corre en tu máquina y en el runner de tu CI, es determinista y no usa LLM ni API key. Ni siquiera la licencia sale a la red: es una firma Ed25519 que se verifica en local, así que funciona en un runner sin salida a internet. Lo único que manda fuera es el comentario en tu propio pull request.</p></details>
+        <details><summary data-en="Will it block my pull requests?">¿Va a bloquear mis pull requests?</summary><p data-en="In CI, not by default: warn mode comments what it finds without blocking, and block mode is opt-in. The local guard does stop a commit with a hard signal, such as a deleted test, until you give the reason in the commit message. Most findings can also be silenced with a comment in the code.">En CI, por defecto no: el modo warn comenta lo que encuentra sin bloquear, y el modo block es opt-in. El guardián local sí para un commit con una señal dura, como un test borrado, hasta que das el motivo en el mensaje del commit. Casi todos los avisos se pueden callar también con un comentario en el código.</p></details>
+        <details><summary data-en="Does it check pull requests from forks and Dependabot?">¿Revisa las PR de forks y de Dependabot?</summary><p data-en="Not from forks of a public repository: GitHub does not hand them the key. In warn mode the check passes and says it did not look; in block mode it fails. To have one checked, open the same change from a branch of your repository. For Dependabot, add the key to its own secrets as well.">Las de forks de un repo público, no: GitHub no les entrega la clave. En modo warn el check pasa y avisa de que no ha mirado; en block falla. Para revisar una, abre el mismo cambio desde una rama de tu repositorio. Para Dependabot, añade la clave también en sus secretos.</p></details>
+        <details><summary data-en="What does the local guard install on my machine?">¿Qué instala el guardián local en mi máquina?</summary><p data-en="A copy of the program in your user folder, and its hooks in your git, Claude Code and Codex configuration. It also keeps a local log of each agent session (paths and test commands, no code), cleared after 14 days when a session opens. It adds and changes no file in your projects. It needs Node 20+ and git 2.54+, and Codex asks you to approve the new hooks with /hooks. The uninstall command removes its entries and leaves everybody else’s alone.">Una copia del programa en tu carpeta de usuario y sus hooks en tu configuración de git, Claude Code y Codex. También guarda un registro local de cada sesión del agente (rutas y comandos de test, sin código), que se borra a partir de los 14 días, al abrir otra sesión. No añade ni cambia ningún fichero de tus proyectos. Necesita Node 20+ y git 2.54+, y Codex te pide aprobar los hooks nuevos con /hooks. El comando uninstall quita sus entradas y no toca las de los demás.</p></details>
+        <details><summary data-en="How is it different from CodeRabbit or GitHub's native review?">¿En qué se diferencia de CodeRabbit o del review nativo de GitHub?</summary><p data-en="CodeRabbit reviews quality with a paid LLM; GitHub validates security. Neither ships its own test-integrity check. Veredicto does one thing: detect when the tests were gamed — deterministic, in seconds, and without sending your diff to a third party.">CodeRabbit revisa calidad con un LLM de pago; GitHub valida seguridad. Ninguno trae un control propio de integridad de los tests. Veredicto hace una cosa: detectar cuando los tests se amañaron — determinista, en segundos y sin mandar tu diff a terceros.</p></details>
         <details><summary data-en="What exactly is test-gaming?">¿Qué es test-gaming exactamente?</summary><p data-en="Making CI go green without the code being correct: deleting or .skip-ing tests, tautological asserts, mocks of the thing under test, mass-regenerated snapshots, or relaxed coverage thresholds.">Hacer que el CI pase en verde sin que el código sea correcto: borrar o marcar .skip tests, asserts tautológicos, mocks de lo que se testea, snapshots regenerados en masa o umbrales de cobertura relajados.</p></details>
-        <details><summary data-en="Does it work on GitLab or Bitbucket?">¿Funciona en GitLab o Bitbucket?</summary><p data-en="GitHub Actions first. GitLab and Bitbucket are on the roadmap. Join the list to know when they land.">Primero GitHub Actions. GitLab y Bitbucket están en el roadmap. Apúntate a la lista para saber cuándo llegan.</p></details>
+        <details><summary data-en="Does it work on GitLab or Bitbucket?">¿Funciona en GitLab o Bitbucket?</summary><p data-en="In CI, GitHub Actions and GitLab CI. On GitLab the result is in the job log and its exit code, with no merge-request comment. Bitbucket Pipelines, not yet. The local guard works in any git repository, wherever it is hosted.">En CI, GitHub Actions y GitLab CI. En GitLab el resultado sale en el log del job y en su código de salida, sin comentario en la merge request. Bitbucket Pipelines, todavía no. El guardián local funciona en cualquier repositorio git, esté alojado donde esté.</p></details>
         <details><summary data-en="How much does it cost?">¿Cuánto cuesta?</summary><p data-en="$19 per repository per month, unlimited pull requests, public and private repos alike. There is no free tier. An owner-wide key covering everything you own is also available. Payments handled securely by Polar.">$19 por repositorio y mes, pull requests ilimitados, en repos públicos y privados por igual. No hay tier gratis. También hay clave para todos los repos de un mismo dueño. Pagos gestionados de forma segura por Polar.</p></details>
       </div>
     </div></section>
@@ -292,7 +330,7 @@
       <div class="glass ctaband reveal">
         <div class="bggrid s-im9vJqY9"></div>
         <h2 data-en='Stop trusting “tests passing.” <span class="grad">Verify it.</span>'>Deja de fiarte del «tests passing». <span class="grad">Verifícalo.</span></h2>
-        <p class="desc s-HQSJ4X1v" data-en="Deterministic, offline, readable. Add it to your CI in two minutes.">Determinista, offline, legible. Añádelo a tu CI en dos minutos.</p>
+        <p class="desc s-HQSJ4X1v" data-en="Deterministic, offline, readable. On your machine and in your CI.">Determinista, offline, legible. En tu máquina y en tu CI.</p>
         <div class="row s-0syaN8w1">
           <a class="btn btn-fire" href="#pricing" data-en="Buy a licence — $19/repo">Comprar licencia — $19/repo</a>
           <a class="btn btn-ghost" href="/veredicto/report" data-en="Read the data report">Ver el informe de datos</a>
@@ -346,7 +384,7 @@
         </div>
         <div class="related reveal">
         <a class="relcard" href="/veredicto/report">
-          <span class="rt">El informe de datos</span>
+          <span class="rt" data-en="The data report">El informe de datos</span>
           <span class="rd" data-en="20 buggy modules, 20 green suites, 0 bugs caught.">20 módulos con bugs, 20 suites en verde, 0 bugs detectados.</span>
         </a>
         <a class="relcard" href="/lookspan/">
